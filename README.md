@@ -3,6 +3,10 @@
 <p align="center">Share match stats in Discord from a single Windows app.</p>
 
 <p align="center">
+  <a href="https://github.com/AndrewSheff/GamePresence/releases/latest/download/GamePresence.exe"><strong>Download GamePresence.exe for Windows</strong></a>
+</p>
+
+<p align="center">
   <strong>English</strong> · <a href="README.ru.md">Русский</a> · <a href="docs/guide.md">Setup</a> · <a href="CHANGELOG.md">Changes</a>
 </p>
 
@@ -21,7 +25,7 @@
 
 ## Get started
 
-You need Windows, .NET Framework 4.7.2 or later and the Discord desktop app for sharing. If you already have `GamePresence.exe`, it's the only file you need to run.
+Run `GamePresence.exe` directly. No installation or extraction is required. You need Windows, .NET Framework 4.7.2 or later and the Discord desktop app for sharing.
 
 1. Open Game Presence. It starts **off**.
 2. For Dota 2, use **Activate** once if prompted. Hover over it to review the Steam change. For Siege, enable Match Replay in the game.

@@ -1,23 +1,13 @@
 # Changelog
 
-## 1.2.0 · Release candidate
+## [1.0.0](https://github.com/AndrewSheff/GamePresence/releases/tag/v1.0.0) · 2026-12-16
 
-- Added Windows display language detection and a persistent Russian or English override. Settings, help, game labels, demos and outgoing Discord activity use the selected language.
-- The source tree now has a verified artwork restore, a one-command Windows build and an offline test suite. Both languages and previews are checked.
-- Added bilingual setup documentation, attribution and a release checklist.
+First Windows release. Download the single `GamePresence.exe` file and run it directly.
 
-## 1.1.3
+- Share Dota 2 hero portraits, level, side, score and match stats in Discord.
+- Show map badges and sides for Counter-Strike 2 and CS:GO Legacy. The local player's stats stay visible when the camera switches to a teammate.
+- Show Rainbow Six Siege operators and scores after Match Replay saves a round.
+- Preview sample cards locally and switch between English, Russian and the Windows display language.
+- The app starts with sharing disabled. Closing the window exits the app.
 
-- Dota 2 cards show Radiant or Dire on the hero line. The local preview fits longer labels.
-
-## 1.1.2
-
-- Added map badges to CS2 and CS:GO Legacy.
-
-## 1.1.1
-
-- Kept the local player's stats visible during camera changes in Counter-Strike.
-
-## 1.1.0
-
-- Simplified the main window and settings, added Dota hero portraits and shortened the activity cards.
+The build restores verified artwork. The test suite checks game data, Discord communication and both language previews.

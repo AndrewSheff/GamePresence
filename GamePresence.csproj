@@ -20,6 +20,9 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Web.Extensions" />
     <Compile Include="src\**\*.cs" />
+    <EmbeddedResource Include="LICENSE">
+      <LogicalName>GamePresence.LICENSE</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="locales\*.json">
       <LogicalName>GamePresence.locales.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>

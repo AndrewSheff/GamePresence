@@ -3,6 +3,10 @@
 <p align="center">Статистика матчей в профиле Discord. Одно приложение для Windows.</p>
 
 <p align="center">
+  <a href="https://github.com/AndrewSheff/GamePresence/releases/latest/download/GamePresence.exe"><strong>Скачать GamePresence.exe для Windows</strong></a>
+</p>
+
+<p align="center">
   <a href="README.md">English</a> · <strong>Русский</strong> · <a href="docs/guide.ru.md">Настройка</a> · <a href="CHANGELOG.md">Изменения</a>
 </p>
 
@@ -21,7 +25,7 @@
 
 ## Первый запуск
 
-Нужны Windows, .NET Framework 4.7.2 или новее и настольный Discord для показа активности. Если у вас уже есть `GamePresence.exe`, для запуска достаточно этого файла.
+Запустите `GamePresence.exe` прямо из папки загрузок. Установка и распаковка не нужны. Для работы требуются Windows и .NET Framework 4.7.2 или новее, а для показа активности — настольный Discord.
 
 1. Откройте Game Presence. При запуске показ **выключен**.
 2. Для Dota 2 нажмите **Активировать**, если эта кнопка видна. При наведении появится описание изменений в Steam. Для Siege включите запись повторов в самой игре.
