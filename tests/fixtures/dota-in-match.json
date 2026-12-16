@@ -1,0 +1,24 @@
+{
+  "provider": {
+    "name": "Dota 2",
+    "appid": 570
+  },
+  "map": {
+    "name": "dota",
+    "radiant_score": 24,
+    "dire_score": 15,
+    "clock_time": 1478,
+    "game_state": "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS"
+  },
+  "player": {
+    "team_name": "radiant",
+    "activity": "playing",
+    "kills": 7,
+    "deaths": 2,
+    "assists": 9
+  },
+  "hero": {
+    "name": "npc_dota_hero_puck",
+    "level": 16
+  }
+}

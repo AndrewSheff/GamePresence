@@ -1,0 +1,42 @@
+name: Bug report / Ошибка
+description: Report a reproducible problem. Опишите, как воспроизвести ошибку.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach Steam profiles, GSI tokens, match payloads or replay files.
+        Не прикладывайте профиль Steam, токены, повторы и исходные данные матчей.
+  - type: input
+    id: version
+    attributes:
+      label: Game Presence and Windows versions / Версии программы и Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game or component / Игра или компонент
+      options:
+        - Dota 2
+        - Counter-Strike 2
+        - CS:GO Legacy
+        - Rainbow Six Siege
+        - Discord
+        - Interface / Интерфейс
+        - Build / Сборка
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce / Шаги для воспроизведения
+      description: Include the language and whether preview mode was enabled. Укажите язык и режим предпросмотра.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results / Что ожидали и что произошло
+      description: Separate the local preview from what friends see. Уточните, где видна проблема.
+    validations:
+      required: true

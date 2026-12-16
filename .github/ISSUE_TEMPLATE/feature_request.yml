@@ -1,0 +1,14 @@
+name: Feature request / Предложение
+description: Describe a new use case. Предложите улучшение.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do? / Что хотите сделать?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example / Пример
+      description: Use fictional data for sample cards. Для примеров используйте вымышленные данные.

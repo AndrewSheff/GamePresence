@@ -1,0 +1,32 @@
+{
+  "provider": {
+    "name": "Counter-Strike 2",
+    "appid": 730,
+    "steamid": "76561197960265729"
+  },
+  "map": {
+    "name": "de_mirage",
+    "mode": "competitive",
+    "phase": "live",
+    "team_ct": {
+      "score": 8
+    },
+    "team_t": {
+      "score": 6
+    }
+  },
+  "round": {
+    "phase": "live"
+  },
+  "player": {
+    "steamid": "76561197960265729",
+    "activity": "playing",
+    "team": "CT",
+    "match_stats": {
+      "score": 31,
+      "kills": 14,
+      "deaths": 9,
+      "assists": 3
+    }
+  }
+}

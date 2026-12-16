@@ -1,0 +1,41 @@
+# Windows and Visual Studio
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Builds, packages and local working files
+bin/
+obj/
+artifacts/
+TestResults/
+*.exe
+*.pdb
+*.zip
+/.local/
+/AGENTS.md
+
+# Private configuration, recordings and credentials
+.env
+.env.*
+*.log
+*.rec
+*.vdf
+*.cfg
+*.bak
+*.tmp
+*.pfx
+*.key
+*.pem
+user.config
+**/MatchReplay/
+
+# Verified artwork is restored at build time
+/assets/heroes/
+/assets/maps/
+/assets/*.jpg

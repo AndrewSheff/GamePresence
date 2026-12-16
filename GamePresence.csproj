@@ -1,0 +1,53 @@
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>GamePresence</RootNamespace>
+    <AssemblyName>GamePresence</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <CodePage>65001</CodePage>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
+    <ApplicationIcon>assets\GamePresence.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Web.Extensions" />
+    <Compile Include="src\**\*.cs" />
+    <EmbeddedResource Include="locales\*.json">
+      <LogicalName>GamePresence.locales.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\heroes\*.png">
+      <LogicalName>GamePresence.heroes.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\maps\*.png">
+      <LogicalName>GamePresence.maps.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\siege.jpg">
+      <LogicalName>GamePresence.siege.jpg</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\dota-heroes.txt">
+      <LogicalName>GamePresence.dota-heroes.txt</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\dota2.jpg">
+      <LogicalName>GamePresence.dota2.jpg</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\cs2.jpg">
+      <LogicalName>GamePresence.cs2.jpg</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="tests\fixtures\dota-in-match.json;tests\fixtures\cs2-local-player.json">
+      <LogicalName>GamePresence.demo.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="CheckArtwork" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('assets\heroes\puck.png') Or !Exists('assets\maps\de_mirage.png') Or !Exists('assets\cs2.jpg')"
+           Text="Restore the verified artwork with scripts\Restore-Artwork.ps1 before building." />
+  </Target>
+</Project>
