@@ -66,7 +66,8 @@ function Invoke-TestMonitor([scriptblock]$check, $manualDota = $null) {
     $probe.Siege.State = 'Synthetic round'
     foreach ($game in $games) { $probe.Roots.Add($game, $roots[$game]) }
     $monitor = $monitorType.GetConstructors($instance)[0].Invoke(@(
-        $null, $null, $manualDota, $probe.ReadSiege, $probe.FindRoot, $null, $null
+        $null, $null, $manualDota, $probe.ReadSiege, $probe.FindRoot, $null, $null,
+        [Activator]::CreateInstance($assembly.GetType('GamePresence.DotaCardOptions'))
     ))
     $monitorType.GetMethod('Start', $instance).Invoke($monitor, @(,$probe))
     try {
@@ -94,8 +95,13 @@ function Read-Endpoint($game, $source) {
     return @{ Uri = $uri; Token = $token; Port = $port }
 }
 
-function Send-GameState($endpoint, $fixture, $token, $expected = 200, $age = 0) {
+function Send-GameState($endpoint, $fixture, $token, $expected = 200, $age = 0, $extraKills = 0) {
     $payload = Get-Content -Raw -LiteralPath "$PSScriptRoot\fixtures\$fixture.json" | ConvertFrom-Json
+    if ($extraKills) {
+        $payload.map.clock_time += 5
+        $payload.player.kills += $extraKills
+        $payload.map.radiant_score += $extraKills
+    }
     Add-Member -InputObject $payload -NotePropertyName auth -NotePropertyValue @{ token = $token }
     Add-Member -InputObject $payload.provider -NotePropertyName timestamp -NotePropertyValue ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - $age)
     $bytes = [Text.Encoding]::UTF8.GetBytes(($payload | ConvertTo-Json -Depth 10 -Compress))
@@ -179,6 +185,21 @@ try {
         $null = $readProcess.Invoke($source, @(222, $started, $null))
         Send-GameState $endpoints.cs2 cs2-spectating-other $endpoints.cs2.Token
         Assert-Condition ((Read-Field $source snapshot).State -eq $score) 'Local stats survived a process restart'
+
+        $source = $sources.dota2
+        $endpoint = $endpoints.dota2
+        $first = $readProcess.Invoke($source, @(333, $started, $null))
+        Send-GameState $endpoint dota-in-match $endpoint.Token -extraKills 2
+        $burst = $readProcess.Invoke($source, @(333, $started, $null))
+        Assert-Condition ($burst.Details -match '×2$' -and $burst.StartedAt -eq $first.StartedAt) 'Dota moment or timer failed'
+        Send-GameState $endpoint dota-in-match $endpoint.Token -age 100
+        Assert-Condition ((Read-Field $source snapshot).Details -match '×2$') 'Expired packet changed Dota moment'
+        $source.GetType().GetField('lastProviderTime', $instance).SetValue($source, [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - 30)
+        Send-GameState $endpoint dota-in-match $endpoint.Token -extraKills 4
+        Assert-Condition ((Read-Field $source snapshot).Details -notmatch '×') 'Dota moment survived a telemetry gap'
+        $null = $readProcess.Invoke($source, @(444, $started, $null))
+        Send-GameState $endpoint dota-in-match $endpoint.Token -extraKills 6
+        Assert-Condition ((Read-Field $source snapshot).Details -notmatch '×') 'Dota moment survived a process restart'
 
         $idle = [Activator]::CreateInstance($activityType, $true)
         $idle.GameId = 'r6siege'

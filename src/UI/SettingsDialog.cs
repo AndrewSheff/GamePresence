@@ -19,8 +19,10 @@ namespace GamePresence
         private readonly string[] folders;
         private readonly LocalSettings settings;
         private readonly int originalSource;
-        private readonly string[] names = { Strings.Get("AllGames"), "Dota 2", "Counter-Strike 2", "CS:GO Legacy", "Rainbow Six Siege", "Cyberpunk 2077", "Stardew Valley" };
-        private readonly string[] keys = { "ApplicationId", "DotaApplicationId", "Cs2ApplicationId", "CsgoApplicationId", "SiegeApplicationId", "CyberpunkApplicationId", "StardewApplicationId" };
+        private readonly string[] names = { Strings.Get("AllGames"), "Dota 2", "Counter-Strike 2", "CS:GO Legacy", "Rainbow Six Siege", "Cyberpunk 2077", "Stardew Valley", "Fortnite" };
+        private readonly string[] keys = { "ApplicationId", "DotaApplicationId", "Cs2ApplicationId", "CsgoApplicationId", "SiegeApplicationId", "CyberpunkApplicationId", "StardewApplicationId", "FortniteApplicationId" };
+        private bool fortnitePlayful;
+        private DotaCardOptions dotaCard;
         private FarmMetric farmMetric;
         private bool farmPlayful;
         internal StardewCard Farm;
@@ -30,43 +32,81 @@ namespace GamePresence
         internal int SourceIndex { get { return source.SelectedIndex; } }
         internal bool HasChanges { get; private set; }
 
+        private readonly Panel[] pages = new Panel[3];
+        private readonly ActionButton[] tabs = new ActionButton[3];
+
+        private void ShowPage(int index)
+        {
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                pages[i].Visible = i == index;
+                tabs[i].Primary = i == index;
+                tabs[i].Invalidate();
+            }
+        }
+
+        private void Note(string key, int top, int height)
+        {
+            Place(new Label { Text = Strings.Get(key), ForeColor = Muted, Font = new Font("Segoe UI", 9.5f) },
+                18, top, 432, height);
+        }
+
         internal SettingsDialog(LocalSettings settings, GameActivity[] demos, int selection)
         {
             this.settings = settings;
             originalSource = selection;
             Text = Strings.Get("SettingsTitle");
-            ClientSize = new Size(Px(472), Px(481));
+            ClientSize = new Size(Px(472), Px(448));
             StartPosition = FormStartPosition.CenterParent;
             MinimizeBox = ShowInTaskbar = false;
             ShowIcon = false;
-            Section(Strings.Get("SessionGame"), 16, 18, 232);
-            Section(Strings.Get("Language"), 16, 261, 191);
-            source = DropDown(Strings.Get("ChooseGame"), 20, 45, 233);
+            var titles = new[] { Strings.Get("UiGeneral"), Strings.Get("UiGames"), "Discord" };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int index = i;
+                tabs[i] = Place(new ActionButton(titles[i], null), 19 + i * 146, 15, 142, 38);
+                tabs[i].Click += delegate { ShowPage(index); };
+                pages[i] = Place(new Panel { Visible = false }, 0, 72, 472, 307);
+            }
+            LayoutParent = pages[0];
+            Section(Strings.Get("SessionGame"), 1);
+            source = DropDown(Strings.Get("ChooseGame"), 20, 31, 432);
             source.Items.Add(Strings.Get("Detect"));
             for (int i = 1; i < names.Length; ++i) source.Items.Add(names[i]);
             source.Items.AddRange(demos);
             source.SelectedIndex = selection;
-            language = DropDown(Strings.Get("Language"), 263, 45, 189);
+            Note("UiGeneralTip", 73, 48);
+            Section(Strings.Get("Language"), 128);
+            language = DropDown(Strings.Get("Language"), 20, 158, 432);
             language.Items.AddRange(new[] { Strings.Get("SystemLanguage"), "Русский", "English" });
             language.SelectedIndex = Math.Max(0, Array.IndexOf(Languages, settings.Language));
-            preview = Place(new CheckBox { Text = Strings.Get("PreviewOption"),
-                Checked = settings.PreviewOnly || string.IsNullOrEmpty(settings.ApplicationId) }, 22, 83, 430, 27);
-            Section(Strings.Get("Folders"), 125);
-            folders = new[] { settings.DotaFolder, settings.CounterStrikeFolder };
-            FolderRow(0, "Dota 2", 154);
-            FolderRow(1, "Counter-Strike", 193);
+            Place(new Panel { BackColor = Border }, 20, 214, 432, 1);
+            preview = Place(new ToggleOption { Text = Strings.Get("PreviewOption"),
+                Checked = settings.PreviewOnly || string.IsNullOrEmpty(settings.ApplicationId) }, 20, 228, 432, 36);
+            Note("CloseInfo", 270, 28);
 
-            Section(Strings.Get("VoiceIcon"), 245);
+            LayoutParent = pages[1];
+            Section(Strings.Get("UiCards"), 1);
+            Section(Strings.Get("Folders"), 163);
+            folders = new[] { settings.DotaFolder, settings.CounterStrikeFolder };
+            FolderRow(0, "Dota 2", 193);
+            FolderRow(1, "Counter-Strike", 234);
+            Note("UiAutoFolder", 277, 26);
+
+            LayoutParent = pages[2];
+            Section(Strings.Get("VoiceIcon"), 1);
+            Note("UiAppTip", 34, 64);
             ids = Array.ConvertAll(keys, k => (string)settings[k]);
             if (string.IsNullOrEmpty(ids[0])) ids[0] = LocalSettings.DefaultId;
-            identity = DropDown(Strings.Get("DiscordApp"), 20, 277, 189);
+            Section(Strings.Get("DiscordApp"), 106);
+            identity = DropDown(Strings.Get("DiscordApp"), 20, 137, 432);
             identity.Items.AddRange(names);
             identity.SelectedIndex = 0;
-            var field = Place(new Panel { BackColor = Surface }, 218, 277, 234, 32);
+            var field = Place(new Panel { BackColor = Surface }, 20, 185, 432, 38);
             field.Controls.Add(new Label { Text = "App ID", ForeColor = Muted, TextAlign = ContentAlignment.MiddleLeft,
-                Bounds = Box(8, 0, 49, 32) });
+                Bounds = Box(10, 0, 53, 38) });
             appId = new TextBox { MaxLength = 20, BackColor = Surface, ForeColor = Fore, BorderStyle = BorderStyle.None,
-                Text = ids[0], AccessibleName = "Application ID", Bounds = Box(62, 7, 168, 24) };
+                Text = ids[0], AccessibleName = "Application ID", Bounds = Box(71, 9, 350, 24) };
             field.Controls.Add(appId);
             identity.SelectedIndexChanged += delegate
             {
@@ -75,15 +115,23 @@ namespace GamePresence
                 appId.Text = ids[previousId];
             };
             var portal = Place(new LinkLabel { LinkColor = Accent, ActiveLinkColor = Fore, LinkBehavior = LinkBehavior.HoverUnderline,
-                Text = Strings.Get("Portal"), AutoSize = true }, 18, 321, 240, 24);
+                Text = Strings.Get("Portal"), AutoSize = true }, 18, 242, 240, 24);
             portal.LinkClicked += OpenPortal;
             var reset = Place(new LinkLabel { LinkColor = Accent, ActiveLinkColor = Fore, LinkBehavior = LinkBehavior.HoverUnderline,
-                Text = Strings.Get("Reset"), TextAlign = ContentAlignment.TopRight }, 333, 321, 122, 24);
+                Text = Strings.Get("Reset"), TextAlign = ContentAlignment.TopRight }, 305, 242, 147, 24);
             reset.LinkClicked += delegate { appId.Text = previousId == 0 ? LocalSettings.DefaultId : ""; };
-            Place(new Panel { BackColor = Border }, 20, 357, 432, 1);
+            LayoutParent = pages[1];
+            dotaCard = settings.DotaCard;
+            var dota = Place(new ActionButton("Dota 2", null) { Tile = new Bitmap(typeof(MainWindow), "dota2.jpg") }, 19, 33, 214, 53);
+            dota.AccessibleName = Strings.Get("DotaSettings");
+            dota.Click += delegate
+            {
+                using (var dialog = new DotaDialog(dotaCard))
+                    if (dialog.ShowDialog(this) == DialogResult.OK) dotaCard = dialog.Options;
+            };
             mode = settings.CyberpunkView;
             features = settings.CyberpunkFeatures;
-            var customize = Place(new ActionButton("Cyberpunk 2077", "\uE9E9") { ForeColor = Accent }, 19, 371, 213, 39);
+            var customize = Place(new ActionButton("Cyberpunk 2077", null) { Tile = new Bitmap(typeof(MainWindow), "cyberpunk.jpg") }, 19, 92, 214, 53);
             customize.AccessibleName = Strings.Get("CpSettings");
             customize.Click += delegate
             {
@@ -96,7 +144,7 @@ namespace GamePresence
             };
             farmMetric = settings.StardewMetric;
             farmPlayful = settings.StardewPlayful;
-            var farm = Place(new ActionButton("Stardew Valley", "\uE9E9") { ForeColor = Accent }, 240, 371, 213, 39);
+            var farm = Place(new ActionButton("Stardew Valley", null) { Tile = new Bitmap(typeof(MainWindow), "stardew.farm-01.png") }, 239, 92, 214, 53);
             farm.AccessibleName = Strings.Get("SvSettings");
             farm.Click += delegate
             {
@@ -108,8 +156,19 @@ namespace GamePresence
                     farmPlayful = dialog.Playful;
                 }
             };
-            CancelButton = Place(new ActionButton(Strings.Get("Cancel"), null) { DialogResult = DialogResult.Cancel }, 208, 424, 106, 39);
-            var save = Place(new ActionButton(Strings.Get("Save"), null, true), 321, 424, 132, 39);
+            var fortnite = Place(new ActionButton("Fortnite", null) { Tile = FortniteIcons.Draw(FortniteArt.Drop, false, 96) }, 239, 33, 214, 53);
+            fortnitePlayful = settings.FortnitePlayful;
+            fortnite.AccessibleName = Strings.Get("FnTitle");
+            fortnite.Click += delegate
+            {
+                using (var dialog = new FortniteDialog { Playful = fortnitePlayful })
+                    if (dialog.ShowDialog(this) == DialogResult.OK) fortnitePlayful = dialog.Playful;
+            };
+            LayoutParent = null;
+            ShowPage(0);
+            Place(new Panel { BackColor = Border }, 20, 380, 432, 1);
+            CancelButton = Place(new ActionButton(Strings.Get("Cancel"), null) { DialogResult = DialogResult.Cancel }, 208, 395, 106, 39);
+            var save = Place(new ActionButton(Strings.Get("Save"), null, true), 321, 395, 132, 39);
             save.Click += SaveSettings;
             AcceptButton = save;
         }
@@ -167,6 +226,7 @@ namespace GamePresence
             {
                 if (ids[i].Length > 0 && !LocalSettings.ValidId(ids[i]))
                 {
+                    ShowPage(2);
                     identity.SelectedIndex = i;
                     MessageBox.Show(this, Strings.Get("IdError"), Text);
                     appId.Focus();
@@ -176,6 +236,16 @@ namespace GamePresence
             HasChanges = SourceIndex != originalSource;
             try
             {
+                if (settings.FortnitePlayful != fortnitePlayful)
+                {
+                    settings.FortnitePlayful = fortnitePlayful;
+                    HasChanges = true;
+                }
+                if (!settings.DotaCard.Equals(dotaCard))
+                {
+                    settings.DotaCard = dotaCard;
+                    HasChanges = true;
+                }
                 if (settings.StardewMetric != farmMetric || settings.StardewPlayful != farmPlayful)
                 {
                     settings.StardewMetric = farmMetric;

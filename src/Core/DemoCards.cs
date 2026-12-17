@@ -6,7 +6,7 @@ using System.Web.Script.Serialization;
 
 namespace GamePresence
 {
-    internal static class DemoCards
+    internal static partial class DemoCards
     {
         internal static GameActivity[] Create()
         {
@@ -14,11 +14,11 @@ namespace GamePresence
         }
 
         internal static GameActivity[] CreateFor(CyberpunkMode mode, CardFeatures features,
-            FarmMetric farmMetric = FarmMetric.Perfection, bool playful = true)
+            FarmMetric farmMetric = FarmMetric.Perfection, bool playful = true, DotaCardOptions dota = default(DotaCardOptions))
         {
             return new[]
             {
-                DotaSnapshot.Parse(Read("dota-in-match")),
+                Dota(dota, DotaScene.Match),
                 CounterStrikeSnapshot.Parse(Read("cs2-local-player"), "cs2"),
                 new GameActivity
                 {

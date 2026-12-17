@@ -19,6 +19,7 @@ namespace GamePresence
             string preferred = null;
             switch (gameId)
             {
+                case "fortnite": preferred = FortniteApplicationId; break;
                 case "cyberpunk": preferred = CyberpunkApplicationId; break;
                 case "stardew": preferred = StardewApplicationId; break;
                 case "dota2": preferred = DotaApplicationId; break;
@@ -27,6 +28,20 @@ namespace GamePresence
                 case "r6siege": preferred = SiegeApplicationId; break;
             }
             return ValidId(preferred) ? preferred : ApplicationId;
+        }
+
+        [UserScopedSetting, DefaultSettingValue("")]
+        public string FortniteApplicationId
+        {
+            get { return (string)this["FortniteApplicationId"]; }
+            set { this["FortniteApplicationId"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("True")]
+        public bool FortnitePlayful
+        {
+            get { return (bool)this["FortnitePlayful"]; }
+            set { this["FortnitePlayful"] = value; }
         }
 
         [UserScopedSetting, DefaultSettingValue("")]
@@ -104,6 +119,46 @@ namespace GamePresence
         {
             get { return (string)this["DotaFolder"]; }
             set { this["DotaFolder"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("Moments")]
+        public DotaView DotaView
+        {
+            get { return (DotaView)this["DotaView"]; }
+            set { this["DotaView"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("Participation")]
+        public DotaMetric DotaMetric
+        {
+            get { return (DotaMetric)this["DotaMetric"]; }
+            set { this["DotaMetric"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("False")]
+        public bool DotaLogoFirst
+        {
+            get { return (bool)this["DotaLogoFirst"]; }
+            set { this["DotaLogoFirst"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("False")]
+        public bool DotaHideStats
+        {
+            get { return (bool)this["DotaHideStats"]; }
+            set { this["DotaHideStats"] = value; }
+        }
+
+        internal DotaCardOptions DotaCard
+        {
+            get { return new DotaCardOptions { View = DotaView, Metric = DotaMetric, LogoFirst = DotaLogoFirst, HideStats = DotaHideStats }; }
+            set
+            {
+                DotaView = value.View;
+                DotaMetric = value.Metric;
+                DotaLogoFirst = value.LogoFirst;
+                DotaHideStats = value.HideStats;
+            }
         }
 
         [UserScopedSetting, DefaultSettingValue("")]

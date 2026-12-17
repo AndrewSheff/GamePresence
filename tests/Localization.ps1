@@ -53,6 +53,8 @@ try {
     $window = $main.GetConstructors($instance)[0].Invoke(@('locale-test-', $null, $null))
     $settings = Field $window 'settings'
     $settings.Language = 'auto'
+    $settings.DotaView = 'Moments'
+    $settings.DotaHideStats = $false
     $settings.PreviewOnly = $true
     $settings.ApplicationId = '777'
     $settings.DotaApplicationId = '888'
@@ -63,7 +65,7 @@ try {
         $eventArgs.Cancel = $true
         $saved.Add($sender.Language)
     })
-    Set-Field $window 'sourceIndex' 7
+    Set-Field $window 'sourceIndex' ($main.GetField('Sources',$static).GetValue($null).Length)
     $main.GetMethod('ApplyLanguage',$instance).Invoke($window,@())
     $window.StartPosition = 'Manual'
     $window.Location = [Drawing.Point]::new(-9000,-9000)
@@ -80,6 +82,13 @@ try {
             if (!$dialog) { return }
             $timer.Stop()
             (Field $dialog 'language').SelectedIndex = $choice
+            if ($choice -eq 1) {
+                $options = Field $dialog 'dotaCard'
+                $options.GetType().GetField('View',$instance).SetValue($options, [Enum]::Parse($assembly.GetType('GamePresence.DotaView'), 'Stats'))
+                $options.GetType().GetField('Metric',$instance).SetValue($options, [Enum]::Parse($assembly.GetType('GamePresence.DotaMetric'), 'Economy'))
+                $options.GetType().GetField('LogoFirst',$instance).SetValue($options, $true)
+                Set-Field $dialog 'dotaCard' $options
+            }
             $dialog.AcceptButton.PerformClick()
         })
         try {
@@ -94,6 +103,10 @@ try {
         }
         $details = (Field (Field $window 'report') 'Activity').Details
         if (($details -match 'За Свет') -ne ($choice -eq 1)) { throw 'Demo card did not refresh' }
+        if ($settings.DotaView -ne 'Stats' -or $settings.DotaMetric -ne 'Economy' -or !$settings.DotaLogoFirst -or
+            $details -notmatch '543 GPM' -or (Field (Field $window 'report') 'Activity').BadgeKey -ne 'puck') {
+            throw "Dota settings at $choice ($($settings.DotaView), $($settings.DotaMetric), $($settings.DotaLogoFirst)) produced $details"
+        }
         if ($settings.DotaApplicationId -ne '888' -or $settings.DotaFolder -ne 'synthetic' -or !$settings.PreviewOnly) {
             throw 'Changing language overwrote another preference'
         }

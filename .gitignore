@@ -25,6 +25,7 @@ TestResults/
 .env.*
 *.log
 *.rec
+*.replay
 *.vdf
 *.cfg
 *.bak

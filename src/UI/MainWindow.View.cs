@@ -15,7 +15,13 @@ namespace GamePresence
         private readonly Bitmap cs = new Bitmap(typeof(MainWindow), "cs2.jpg");
         private readonly Bitmap stardewIcon = new Bitmap(typeof(MainWindow), "stardew.farm-01.png");
         private readonly Bitmap cyberpunkIcon = new Bitmap(typeof(MainWindow), "cyberpunk.jpg");
+        private readonly Bitmap sky = PresenceSky.Create();
+        private readonly Bitmap fortniteIcon = FortniteIcons.Draw(FortniteArt.Drop, false, 96);
+        private readonly Font heading = new Font("Segoe UI Semibold", 11.5f);
+        private readonly Font tag = new Font("Segoe UI Semibold", 8.5f);
         private Bitmap artwork;
+        private string fortniteArt;
+        private Rectangle ModeBox { get { return Box(151, 191, 302, 39); } }
         private BadgeAsset artworkAsset;
         private readonly Bitmap siege = new Bitmap(typeof(MainWindow), "siege.jpg");
         private readonly Font headline = new Font("Segoe UI Semibold", 13f);
@@ -27,18 +33,18 @@ namespace GamePresence
         private BadgeAsset badgeAsset;
         private Bitmap badge;
         private GameActivity Activity { get { return report == null ? null : report.Activity; } }
-        private Rectangle PreviewBox { get { return Box(20, 70, 432, 110); } }
+        private Rectangle PreviewBox { get { return Box(20, 70, 432, 114); } }
         private Rectangle BadgeBox { get { return Box(76, 132, 34, 34); } }
 
         private void BuildWindow()
         {
             Text = "Game Presence";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            ClientSize = new Size(Px(472), Px(502));
+            ClientSize = new Size(Px(472), Px(552));
             StartPosition = FormStartPosition.CenterScreen;
             Place(toggle, 271, 15, 136, 39);
             Place(options, 414, 15, 39, 39);
-            Place(activate, 329, 202, 124, 33);
+            Place(activate, 313, 238, 126, 34);
             clock.Tick += delegate
             {
                 if (WindowState != FormWindowState.Minimized) Invalidate(Box(350, 84, 90, 42));
@@ -81,11 +87,15 @@ namespace GamePresence
                 badge = asset == null ? null : new Bitmap(typeof(MainWindow), asset.Resource);
             }
             var large = activity == null ? null : activity.Artwork;
-            if (artworkAsset != large)
+            string key = activity != null && activity.GameId == "fortnite" ? activity.ArtworkKey : null;
+            if (artworkAsset != large || key != fortniteArt)
             {
                 if (artwork != null) artwork.Dispose();
                 artworkAsset = large;
-                artwork = large == null ? null : new Bitmap(typeof(MainWindow), large.Resource);
+                fortniteArt = key;
+                FortniteArt art;
+                artwork = Enum.TryParse(key, out art) ? FortniteIcons.Draw(art, false, 160) :
+                    large == null ? null : new Bitmap(typeof(MainWindow), large.Resource);
             }
             AccessibleDescription = status ?? Strings.Get("CloseInfo");
             if (activity != null)
@@ -106,11 +116,15 @@ namespace GamePresence
                 if (string.IsNullOrEmpty(tip))
                     tip = string.IsNullOrEmpty(activity.Details) ? activity.State : activity.Details + "\n" + activity.State;
             }
-            else if (Box(20, 192, 432, 52).Contains(e.Location)) tip = Notice("dota2") ?? "";
-            else if (Box(20, 244, 432, 52).Contains(e.Location)) tip = Notice(CounterStrikeId) ?? "";
-            else if (Box(20, 296, 432, 52).Contains(e.Location)) tip = Notice("r6siege") ?? "";
-            else if (Box(20, 348, 432, 52).Contains(e.Location)) tip = Notice("cyberpunk") ?? Strings.Get("CpHelp");
-            else if (Box(20, 400, 432, 52).Contains(e.Location)) tip = Notice("stardew") ?? Strings.Get("SvHelp");
+            else if (ModeBox.Contains(e.Location)) tip = Strings.Get("UiSelect");
+            else if (Box(20, 232, 432, 276).Contains(e.Location))
+            {
+                int row = Math.Min(5, (e.Y - Px(232)) / Px(46));
+                string id = new[] { "dota2", CounterStrikeId, "r6siege", "fortnite", "cyberpunk", "stardew" }[row];
+                tip = Notice(id) ?? (id == "cyberpunk" ? Strings.Get("CpHelp") : id == "stardew" ?
+                    Strings.Get("SvHelp") : id == "fortnite" ? Strings.Get("UiFnHint") : "");
+            }
+            Cursor = ModeBox.Contains(e.Location) && options.Enabled ? Cursors.Hand : Cursors.Default;
             if (hints.GetToolTip(this) != tip) hints.SetToolTip(this, tip);
         }
 
@@ -130,30 +144,56 @@ namespace GamePresence
             Color light = enabled ? Mint : Muted;
             using (var halo = new SolidBrush(Color.FromArgb(26, light))) g.FillEllipse(halo, Box(21, 26, 17, 17));
             using (var dot = new SolidBrush(light)) g.FillEllipse(dot, Box(25, 30, 9, 9));
-            string label = shutdown != null ? Strings.Get("Disconnecting") : enabled ? Strings.Get("On") : Strings.Get("Off");
+            string label = shutdown != null ? Strings.Get("Disconnecting") :
+                enabled ? Strings.Get(!defaultsOnly && settings.PreviewOnly ? "UiLocal" : "UiVisible") : Strings.Get("UiHidden");
             if (Demo) label += Strings.Get("DemoSuffix");
-            Write(g, label, headline, Fore, Box(47, 13, 220, 42));
+            Write(g, label, headline, Fore, Box(47, 13, 216, 42));
             DrawActivity(g, Activity);
 
-            DrawGame(g, "dota2", "Dota 2", dota, 218);
-            DrawGame(g, CounterStrikeId, CounterStrikeId == "csgo" ? "CS:GO Legacy" : "Counter-Strike 2", cs, 270);
-            DrawGame(g, "r6siege", "Rainbow Six Siege", siege, 322);
-            DrawGame(g, "cyberpunk", "Cyberpunk 2077", cyberpunkIcon, 374);
-            DrawGame(g, "stardew", "Stardew Valley", stardewIcon, 426);
+            Write(g, Strings.Get("UiGames"), heading, Fore, Box(21, 193, 127, 34));
+            string mode = Demo ? Strings.Get("Demo") : Source == null ? Strings.Get("UiAuto") :
+                Source == "csgo" ? "CS:GO Legacy" : new GameActivity { GameId = Source }.GameName;
+            Write(g, mode, small, Accent, Box(155, 195, 275, 32), true);
+            Write(g, "\uE76C", symbol, Accent, Box(436, 195, 17, 32));
+            using (var path = Rounded(Box(20, 232, 432, 276), Px(14)))
+            using (var brush = new SolidBrush(Card)) g.FillPath(brush, path);
+            DrawGame(g, "dota2", "Dota 2", dota, 255);
+            DrawGame(g, CounterStrikeId, CounterStrikeId == "csgo" ? "CS:GO Legacy" : "Counter-Strike 2", cs, 301);
+            DrawGame(g, "r6siege", "Rainbow Six Siege", siege, 347);
+            DrawGame(g, "fortnite", "Fortnite", fortniteIcon, 393);
+            DrawGame(g, "cyberpunk", "Cyberpunk 2077", cyberpunkIcon, 439);
+            DrawGame(g, "stardew", "Stardew Valley", stardewIcon, 485);
 
-            using (var line = new Pen(Border)) g.DrawLine(line, Px(20), Px(458), Px(452), Px(458));
             bool connected = status == Strings.Get("Connected") || status == Strings.Get("Accepted");
-            Write(g, connected ? "\uE73E" : "\uE946", symbol, connected ? Mint : Muted, Box(23, 458, 21, 43));
-            Write(g, status ?? Strings.Get("CloseInfo"), small, connected ? Fore : Muted, Box(47, 458, 406, 43));
+            Write(g, connected ? "\uE73E" : "\uE946", symbol, connected ? Mint : Muted, Box(22, 509, 21, 42));
+            Write(g, status ?? Strings.Get("CloseInfo"), small, connected ? Fore : Muted, Box(46, 509, 407, 42));
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (e.Button == MouseButtons.Left && options.Enabled && ModeBox.Contains(e.Location)) options.PerformClick();
         }
 
         private void DrawActivity(Graphics g, GameActivity activity)
         {
             using (var path = Rounded(PreviewBox, Px(15)))
-            using (var fill = new SolidBrush(Card))
             using (var pen = new Pen(Border))
             {
-                g.FillPath(fill, path);
+                if (activity == null)
+                {
+                    var state = g.Save();
+                    g.SetClip(path);
+                    g.InterpolationMode = InterpolationMode.NearestNeighbor;
+                    g.PixelOffsetMode = PixelOffsetMode.Half;
+                    g.DrawImage(sky, PreviewBox);
+                    g.Restore(state);
+                }
+                else
+                {
+                    using (var gradient = new LinearGradientBrush(PreviewBox, Color.FromArgb(45, 40, 73), Card, 12f))
+                        g.FillPath(gradient, path);
+                }
                 g.DrawPath(pen, path);
             }
             if (activity == null)
@@ -170,9 +210,14 @@ namespace GamePresence
                 {
                     title = report == null ? Strings.Get("Looking") : Strings.Get("Waiting");
                     description = Strings.Get("WaitHint");
-                    if (report != null && Source != null && Source != "r6siege" && Source != "cyberpunk" && Source != "stardew" && !report.Ready.Contains(Source))
+                    if (report != null && Source != null && Source != "r6siege" && Source != "cyberpunk" && Source != "stardew" && Source != "fortnite" && !report.Ready.Contains(Source))
                         description = Strings.Get("SelectFolder");
-                    if (report != null && report.StardewHint == Strings.Get("SvWaiting"))
+                    if (report != null && report.FortniteHint != null)
+                    {
+                        title = "Fortnite";
+                        description = report.FortniteHint;
+                    }
+                    else if (report != null && report.StardewHint == Strings.Get("SvWaiting"))
                     {
                         title = Strings.Get("SvWaiting");
                         description = Strings.Get("SvSaveHint");
@@ -183,22 +228,25 @@ namespace GamePresence
                         description = Strings.Get("CpSaveHint");
                     }
                 }
-                DrawPlaceholder(g);
-                Write(g, title, headline, Fore, Box(119, 98, 318, 28));
-                Write(g, description, Font, Muted, Box(119, 127, 318, 23));
+                Write(g, Strings.Get("UiPreview"), tag, Accent, Box(38, 84, 265, 17));
+                Write(g, title, headline, Fore, Box(38, 102, 270, 30));
+                TextRenderer.DrawText(g, description, small, Box(38, 135, 239, 42), Color.FromArgb(215, 211, 237),
+                    TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
                 return;
             }
 
-            Bitmap image = activity.GameId == "stardew" ? artwork ?? stardewIcon :
+            Bitmap image = activity.GameId == "fortnite" ? artwork ?? fortniteIcon :
+                activity.GameId == "stardew" ? artwork ?? stardewIcon :
                 activity.GameId == "cyberpunk" ? artwork ?? cyberpunkIcon :
-                activity.GameId == "dota2" ? dota : activity.GameId == "r6siege" ? siege : cs;
+                activity.GameId == "dota2" ? artwork ?? dota : activity.GameId == "r6siege" ? siege : cs;
             DrawIcon(g, image, Box(38, 93, 64, 64), Px(13));
             if (badge != null)
             {
                 using (var bg = new SolidBrush(Card)) g.FillEllipse(bg, BadgeBox);
                 var previous = g.InterpolationMode;
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.DrawImage(badge, Box(79, 135, 28, 28));
+                if (activity.GameId == "dota2" && artwork != null) DrawIcon(g, badge, Box(79, 135, 28, 28), Px(14));
+                else g.DrawImage(badge, Box(79, 135, 28, 28));
                 g.InterpolationMode = previous;
             }
 
@@ -224,35 +272,6 @@ namespace GamePresence
             var flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
             bool fits = TextRenderer.MeasureText(g, text, Font, Size.Empty, flags).Width <= line.Width;
             Write(g, text, fits ? Font : compact, color, line);
-        }
-
-        private void DrawPlaceholder(Graphics g)
-        {
-            using (var tile = Rounded(Box(38, 93, 64, 64), Px(15)))
-            using (var fill = new SolidBrush(Color.FromArgb(52, 48, 80)))
-                g.FillPath(fill, tile);
-            var saved = g.Save();
-            g.TranslateTransform(Px(70), Px(125));
-            g.ScaleTransform(ScaleFactor, ScaleFactor);
-            using (var stroke = new Pen(Accent, 2.3f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-            using (var path = new GraphicsPath())
-            using (var ink = new SolidBrush(Accent))
-            {
-                path.AddBezier(-9, -11, -15, -11, -17, -5, -19, 6);
-                path.AddBezier(-19, 6, -20, 14, -14, 15, -10, 10);
-                path.AddLine(-10, 10, -6, 6);
-                path.AddLine(-6, 6, 6, 6);
-                path.AddLine(6, 6, 10, 10);
-                path.AddBezier(10, 10, 14, 15, 20, 14, 19, 6);
-                path.AddBezier(19, 6, 17, -5, 15, -11, 9, -11);
-                path.CloseFigure();
-                g.DrawPath(stroke, path);
-                g.DrawLine(stroke, -12, -2, -5, -2);
-                g.DrawLine(stroke, -8.5f, -5.5f, -8.5f, 1.5f);
-                g.FillEllipse(ink, 5, -2, 3.8f, 3.8f);
-                g.FillEllipse(ink, 10, -7, 3.8f, 3.8f);
-            }
-            g.Restore(saved);
         }
 
         internal static void DrawIcon(Graphics g, Bitmap image, Rectangle box, int radius)
@@ -284,6 +303,7 @@ namespace GamePresence
             if (report == null) return null;
             string problem;
             if (report.Problems.TryGetValue(id, out problem)) return problem;
+            if (id == "fortnite" && (Activity == null || Activity.GameId != id)) return report.FortniteHint;
             if (id == "stardew")
             {
                 if (Activity == null && report.StardewHint == Strings.Get("SvWaiting")) return null;
@@ -305,46 +325,52 @@ namespace GamePresence
 
         private void DrawGame(Graphics g, string id, string name, Bitmap image, int center)
         {
-            DrawIcon(g, image, Box(22, center - 16, 32, 32), Px(8));
             bool allowed = Source == null || Source == id;
             bool current = Activity != null && Activity.GameId == id;
             bool isDota = id == "dota2" && allowed && !Demo;
             bool activated = isDota && DotaActive && activation == null;
             bool hasButton = isDota && activate.Visible;
+            if (center != 255)
+                using (var line = new Pen(Border)) g.DrawLine(line, Px(75), Px(center - 23), Px(437), Px(center - 23));
+            if (current)
+            {
+                using (var strip = Rounded(Box(20, center - 12, 3, 24), Px(1)))
+                using (var brush = new SolidBrush(Mint)) g.FillPath(brush, strip);
+            }
+            DrawIcon(g, image, Box(34, center - 15, 30, 30), Px(7));
             string note = Notice(id);
-            bool saveBased = id == "cyberpunk" || id == "stardew";
-            string info = saveBased ? Strings.Get("CpVia") :
-                id == "r6siege" ? Strings.Get("ViaReplays") : Strings.Get("Automatic");
-            Color noteColor = isDota && activationNote != null && savedFlag == true ? Mint : Warning;
+            bool save = id == "cyberpunk" || id == "stardew";
+            string info = Strings.Get(save ? "CpVia" : id == "fortnite" ? "FnVia" :
+                id == "r6siege" ? "ViaReplays" : "Automatic");
             if (!allowed) info = Strings.Get("Disabled");
             else if (Demo) info = Strings.Get("Demo");
-            else if (current) info = saveBased ? Strings.Get("CpSnapshot") : Strings.Get("ActiveGame");
-            else if (report != null && id != "r6siege" && !saveBased)
-            {
-                if (report.Ready.Contains(id)) info = Strings.Get("Ready");
-                else info = Strings.Get("GameMissing");
-            }
+            else if (current && id == "fortnite") info = report.FortniteHint ?? Strings.Get("UiActive");
+            else if (current) info = Strings.Get(save && Activity.IsSnapshot ? "CpSnapshot" : "UiActive");
+            else if (activated) info = Strings.Get("Activated");
+            else if (report != null && (id == "dota2" || id == "csgo" || id == "cs2"))
+                info = Strings.Get(report.Ready.Contains(id) ? "Ready" : "GameMissing");
             else if (Source == id) info = Strings.Get("Selected");
-            Write(g, name, subheading, allowed ? Fore : Muted, Box(68, center - (note == null ? 13 : 22), 256, 26));
+            Color ink = allowed ? Fore : Muted;
+            Write(g, name, subheading, ink, Box(76, center - (note == null ? 12 : 22), 225, 24));
             if (note != null)
-                Write(g, note, small, noteColor, Box(68, center, hasButton || activated ? 255 : 384, 22));
-            if (hasButton) return;
-            if (activated)
             {
-                info = Strings.Get("Activated");
-                int textWidth = TextRenderer.MeasureText(g, info, small, Size.Empty, TextFormatFlags.NoPadding).Width;
-                var check = Box(0, center - 13, 21, 26);
-                check.X = Px(450) - textWidth - check.Width;
-                Write(g, "\uE73E", symbol, Mint, check);
+                bool waiting = id == "fortnite" && report != null && report.FortniteHint == note;
+                Color tint = waiting ? Muted : isDota && activationNote != null && savedFlag == true ? Mint : Warning;
+                Write(g, note, compact, tint, Box(76, center, hasButton ? 228 : 360, 20));
             }
-            else if (note != null) return;
-            Write(g, info, small, current || activated ? Mint : Muted, Box(275, center - 13, 175, 26), true);
+            if (hasButton || note != null) return;
+            if (activated && !current) info = "✓  " + info;
+            Write(g, info, small, current || activated ? Mint : Muted, Box(260, center - 12, 176, 24), true);
         }
 
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
+                sky.Dispose();
+                fortniteIcon.Dispose();
+                heading.Dispose();
+                tag.Dispose();
                 clock.Dispose();
                 hints.Dispose();
                 if (badge != null) badge.Dispose();

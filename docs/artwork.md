@@ -1,10 +1,12 @@
 # Artwork and attribution
 
+Fortnite uses an [Epic Games icon](https://cdn1.epicgames.com/item/fn/FN_Logo_512x512_1024x1024-0a19a924e7f61249ab0c76569abfdc31) in Discord. Game Presence draws its own landscape and local Fortnite illustrations. Fortnite belongs to Epic Games.
+
 The MIT license covers the project code. It does not grant rights to third-party game art, names or trademarks.
 
 | Asset | Source |
 | --- | --- |
-| Dota 2, Counter-Strike and Siege logos | Steam-hosted images listed in [GameActivity](../src/Core/GameActivity.cs) |
+| Dota 2, Counter-Strike and Siege logos | Steam-hosted images listed in [GameActivity](../src/Core/GameActivity.cs) and [BadgeAsset](../src/Core/BadgeAsset.cs) |
 | Cyberpunk 2077 portrait | [Steam game icon](https://avatars.akamai.steamstatic.com/6897c3848f3e0350d512f59d5bae174a1e3739f9_full.jpg) by CD PROJEKT RED |
 | Cyberpunk build badges and event emblems | 22 original Game Presence icons from the [artwork branch](https://github.com/AndrewSheff/GamePresence/tree/e1a09b036d76e37e0ed28eee980ad4ba70e3f15d/assets/cyberpunk) |
 | Stardew Valley farm portraits and daily badges | 16 original seasonal farm illustrations and 7 pixel icons from the [artwork branch](https://github.com/AndrewSheff/GamePresence/tree/532bbb0badd30c330da944728be2dd45a73b052b/assets/stardew). Stardew Valley is a game by ConcernedApe. |

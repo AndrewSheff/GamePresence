@@ -46,6 +46,9 @@ try {
     # Use in-memory values only. The settings dialog is disposed without saving.
     $prefs.ApplicationId = $prefs.GetType().GetField('DefaultId', [Reflection.BindingFlags]'Static,NonPublic').GetRawConstantValue()
     $prefs.PreviewOnly = $false
+    $prefs.DotaView = 'Moments'
+    $prefs.DotaMetric = 'Participation'
+    $prefs.DotaHideStats = $prefs.DotaLogoFirst = $false
     $prefs.StardewMetric = 'Perfection'
     $prefs.StardewPlayful = $true
     $prefs.CyberpunkView = 'Events'
@@ -56,12 +59,79 @@ try {
     $examples = Read-Field $window 'examples'
     Update-View
     # A demo source skips the Steam settings check while the hidden form gets focus.
-    Set-Field $window 'sourceIndex' 7
+    $sources = $windowType.GetField('Sources',[Reflection.BindingFlags]'Static,NonPublic').GetValue($null)
+    Set-Field $window 'sourceIndex' $sources.Length
     $window.StartPosition = 'Manual'
     $window.Location = [Drawing.Point]::new(-9000,-9000)
     $window.ShowInTaskbar = $false
     $window.Show()
     [Windows.Forms.Application]::DoEvents()
+    $fn = [Activator]::CreateInstance($assembly.GetType('GamePresence.FortniteDialog'), $true)
+    try {
+        Save-View $fn 'fortnite'
+        $games = Read-Field $fn games
+        $tabs = Read-Field $fn tabs
+        $phases = Read-Field $fn phases
+        $playful = Read-Field $fn playful
+        foreach ($i in 0..4) {
+            $games[$i].PerformClick()
+            $tabs[0].PerformClick()
+            $last = 0
+            foreach ($step in $phases) {
+                if (!$step.Enabled) { if ($i -ne 0) { throw 'Missing match phase' }; continue }
+                $step.PerformClick()
+                $frame = Read-Field $fn sample
+                $activity = Read-Field $frame Card
+                if ($activity.IsInMatch -or $activity.IsSnapshot -or $activity.GameId -ne 'fortnite' -or
+                    (Read-Field $frame Duration) -le $last) { throw 'Fortnite demo data or timing' }
+                $last = Read-Field $frame Duration
+                if ($Language -eq 'en' -and ($activity.Details+$activity.State+$activity.IconHint+$activity.BadgeHint) -match '[А-Яа-яёЁ]') {throw 'Untranslated Fortnite text'}
+            }
+            $tabs[1].PerformClick()
+            $end = Read-Field $fn sample
+            $place = @(73,4,2,1,1)[$i]
+            if (!(Read-Field $end Card).Details.EndsWith("#$place") -or (Read-Field $end Won) -ne ($place -eq 1)) { throw 'Team placement' }
+            if ($i -eq 4) { Save-View $fn 'fortnite-result' }
+            $tabs[2].PerformClick()
+            $aggregate = Read-Field $fn sample
+            if ((Read-Field $aggregate Wins) -ne @(0,0,0,1,2)[$i] -or (Read-Field $aggregate Kills) -ne @(0,3,9,14,24)[$i] -or
+                !(Read-Field $aggregate Card).State.Contains([string]($i+1))) {throw 'Future or duplicate match in session totals' }
+            $playful.Checked = $false
+            if ((Read-Field (Read-Field $fn sample) Card).Details -notmatch ($i+1)) {throw 'Missing session size'}
+            $playful.Checked = $true
+        }
+        Save-View $fn 'fortnite-session'
+        if ((Read-Field $window session) -or (Read-Field $window monitor) -or (Read-Field $window enabled)) {throw 'Demo started live integration'}
+        'PASS: local Fortnite demo, all phases, match results, caption toggle and session totals'
+    } finally { $fn.Dispose() }
+    $dotaOptions = $prefs.GetType().GetProperty('DotaCard', $instance).GetValue($prefs)
+    $dota = $assembly.GetType('GamePresence.DotaDialog').GetConstructors($instance)[0].Invoke(@(,$dotaOptions))
+    try {
+        Save-View $dota 'dota2-settings'
+        $scenes = Read-Field $dota 'scene'
+        $modes = Read-Field $dota 'modes'
+        $metric = Read-Field $dota 'metric'
+        if ($scenes.Items.Count -ne 12 -or $modes.Length -ne 3 -or $metric.Items.Count -ne 3) { throw 'Missing Dota controls' }
+        foreach ($index in 0..11) {
+            $scenes.SelectedIndex = $index
+            $card = Read-Field $dota 'card'
+            if (($index -eq 11) -eq [bool]$card.ArtworkKey) { throw "Dota observer or portrait error $index" }
+            if ($index -in 3,4,9) { Save-View $dota ("dota2-scene-" + $index) }
+        }
+        $scenes.SelectedIndex = 0
+        $modes[1].PerformClick()
+        if (!$metric.Enabled -or (Read-Field $dota card).Details -notmatch '67%') { throw 'Dota stats view' }
+        $metric.SelectedIndex = 2
+        if ((Read-Field $dota card).Details -notmatch '543 GPM') { throw 'Dota stat selector' }
+        Save-View $dota 'dota2-stats'
+        (Read-Field $dota hide).Checked = $true
+        if ($metric.Enabled -or (Read-Field $dota card).State -match '7/2/9') { throw 'Dota privacy switch' }
+        (Read-Field $dota hide).Checked = $false
+        $modes[2].PerformClick()
+        (Read-Field $dota portrait).Checked = $false
+        if ((Read-Field $dota card).BadgeKey -ne 'puck' -or $metric.Enabled) { throw 'Dota classic preview' }
+        if ($prefs.DotaView -ne 'Moments' -or $prefs.DotaLogoFirst) { throw 'Preview saved Dota options' }
+    } finally { $dota.Dispose() }
     $custom = $assembly.GetType('GamePresence.CyberpunkDialog').GetConstructors($instance)[0].Invoke(@(
         $prefs.CyberpunkView, $prefs.CyberpunkFeatures
     ))
@@ -136,18 +206,29 @@ try {
     } finally { $farm.Dispose() }
     Set-Field $window 'sourceIndex' 0
     Save-View $window 'off'
-    Set-Field $window 'sourceIndex' 7
+    Set-Field $window 'sourceIndex' $sources.Length
     if ((Read-Field $window 'enabled') -or (Read-Field $window 'clock').Enabled) { throw 'Active on load' }
     $dialog = $assembly.GetType('GamePresence.SettingsDialog').GetConstructors($instance)[0].Invoke(@($prefs, $examples, 0))
     try {
         Save-View $dialog 'settings'
+        $tabs = Read-Field $dialog 'tabs'
+        $tabs[1].PerformClick()
+        Save-View $dialog 'settings-games'
+        $tabs[2].PerformClick()
+        if (!(Read-Field $dialog identity).Visible -or (Read-Field $dialog source).Visible) { throw 'Wrong Discord settings page' }
+        Save-View $dialog 'settings-discord'
+        $tabs[0].PerformClick()
         $source = Read-Field $dialog 'source'
         $languageBox = Read-Field $dialog 'language'
         if ($languageBox.Items.Count -ne 3 -or $languageBox.SelectedItem -cne @{'ru'='Русский'; 'en'='English'}[$Language]) {
             throw 'Wrong language selection'
         }
         $identity = Read-Field $dialog 'identity'
+        if ($source.Items[7] -cne 'Fortnite' -or $identity.Items[7] -cne 'Fortnite') { throw 'Missing Fortnite source or ID' }
         if ($source.Items[6] -cne 'Stardew Valley' -or $identity.Items[6] -cne 'Stardew Valley') { throw 'Missing Stardew source or ID' }
+        if ($identity.Items.Count -ne $sources.Length -or $source.Items.Count -ne ($sources.Length + $examples.Length)) {
+            throw 'Game and Discord App ID selectors are out of sync with the available sources'
+        }
         if ($source.Items[5] -cne 'Cyberpunk 2077' -or $identity.Items[5] -cne 'Cyberpunk 2077') { throw 'Missing Cyberpunk game or ID' }
         $source.SelectedIndex = $source.Items.Count - 1
         if ($source.SelectedItem.GameId -ne 'stardew') { throw 'Missing Stardew example' }
@@ -167,6 +248,7 @@ try {
     $null = $ready.Add('dota2')
     Set-Field $report 'DotaRoot' 'synthetic'
     Set-Field $window 'report' $report
+    $prefs.PreviewOnly = $true
     Set-Field $window 'enabled' $true
     $preview = @{'ru'='Предпросмотр на этом компьютере';'en'='Preview on this computer only'}
     Set-Field $window 'status' $preview[$Language]
@@ -196,6 +278,21 @@ try {
         }
         if (!(Read-Field $window 'clock').Enabled) { throw 'Missing clock' }
         Save-View $window $game.GameId
+    }
+    $viewType = $assembly.GetType('GamePresence.FortniteView')
+    foreach ($view in 'Match','Result','Session') {
+        $sample = $assembly.GetType('GamePresence.FortniteDemo').GetConstructors($instance)[0].Invoke(@(
+            [Enum]::Parse($viewType,$view), 4, 3, $true))
+        $card = Read-Field $sample Card
+        $card.StartedAt = [DateTimeOffset]::UtcNow.AddMinutes(-36)
+        Set-Field $report Activity $card
+        $key = if ($view -eq 'Match') { 'FnLive' } else { 'Fn'+$view }
+        $strings = $assembly.GetType('GamePresence.Strings')
+        $hint = $strings.GetMethod('Get',[Reflection.BindingFlags]'Static,NonPublic').Invoke($null,@($key))
+        Set-Field $report FortniteHint $hint
+        Update-View
+        if (!(Read-Field $window artwork) -or (Read-Field $window badge)) {throw 'Fortnite preview retained another game icon'}
+        Save-View $window ('fortnite-' + $view.ToLowerInvariant() + '-main')
     }
     Set-Field $window 'report' $null
     Set-Field $window 'enabled' $false

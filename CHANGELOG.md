@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/AndrewSheff/GamePresence/releases/tag/v1.2.0) · 2026-12-17
+
+- Read Fortnite Battle Royale Solo and Duos phases from the local log. Match completed replay events to placement, eliminations and assists, and track session results. Preview five fictional matches locally.
+- Refresh the main window, add a game selector above the list and split settings into General, Games and Discord.
+- Customize Dota 2 cards with temporary highlights, a featured stat or the classic match title. Preview 12 match scenarios in English and Russian.
+- Put a large hero portrait on the card, see participation and economy on hover or hide personal stats. Show the match result when Dota confirms the winner.
+
 ## [1.1.0](https://github.com/AndrewSheff/GamePresence/releases/tag/v1.1.0) · 2026-12-17
 
 - Cyberpunk 2077 now shows events, progress since the first save or character stats. Choose from three views and preview 12 scenarios in English or Russian. The card estimates one of 15 builds from V's attributes or shows their lifepath.

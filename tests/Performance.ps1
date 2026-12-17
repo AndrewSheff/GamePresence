@@ -5,7 +5,13 @@ Add-Type -AssemblyName System.Web.Extensions
 $assembly = [Reflection.Assembly]::LoadFrom((Resolve-Path -LiteralPath $Exe).Path)
 $flags = [Reflection.BindingFlags]'Static,NonPublic'
 $assembly.GetType('GamePresence.Strings').GetMethod('Use',$flags).Invoke($null,@('ru'))
-$dota = $assembly.GetType('GamePresence.DotaSnapshot').GetMethod('Parse', $flags)
+$instance = [Reflection.BindingFlags]'Instance,NonPublic'
+$dotaType = $assembly.GetType('GamePresence.DotaSnapshot')
+$dota = $dotaType.GetMethod('Parse', $instance)
+$options = [Activator]::CreateInstance($assembly.GetType('GamePresence.DotaCardOptions'))
+$options.GetType().GetField('View', $instance).SetValue($options, [Enum]::Parse($assembly.GetType('GamePresence.DotaView'), 'Classic'))
+$options.GetType().GetField('LogoFirst', $instance).SetValue($options, $true)
+$classic = $dotaType.GetConstructors($instance)[0].Invoke(@(,$options))
 $cs = $assembly.GetType('GamePresence.CounterStrikeSnapshot').GetMethod('Parse', $flags)
 $card = $assembly.GetType('GamePresence.DiscordSession').GetMethod('BuildActivity', $flags)
 $json = New-Object System.Web.Script.Serialization.JavaScriptSerializer
@@ -21,14 +27,14 @@ function Assert-Label($activity, [string]$expected, [string]$reason) {
     if ($payload['state'] -match 'K/D/A') { throw 'Unexpected stats prefix' }
 }
 function Test-Dota([string]$expected, [string]$reason) {
-    Assert-Label ($dota.Invoke($null, @(,$game))) $expected $reason
+    Assert-Label ($dota.Invoke($classic, @(,$game))) $expected $reason
 }
 function Test-CS([string]$expected, [string]$reason) {
     Assert-Label ($cs.Invoke($null, @($game,'cs2'))) $expected $reason
 }
 $game = Read-Fixture dota-in-match
 Test-Dota 'Тащит' 'Puck'
-$activity = $dota.Invoke($null, @(,$game))
+$activity = $dota.Invoke($classic, @(,$game))
 $payload = $card.Invoke($null,@(,$activity))
 if ($payload['details'] -cne 'Puck · ур. 16 · За Свет • Тащит' -or $payload['state'] -cne '7/2/9 · Свет 24–15 Тьма · 24:38' -or
     $payload['assets']['small_image'] -cne 'https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/puck.png' -or
@@ -38,15 +44,15 @@ if ($payload['details'] -cne 'Puck · ур. 16 · За Свет • Тащит' 
 $game['player']['team_name'] = 'dire'
 $game['map']['radiant_score'] = 15
 $game['map']['dire_score'] = 24
-$dire = $card.Invoke($null,@(,$dota.Invoke($null,@(,$game))))
+$dire = $card.Invoke($null,@(,$dota.Invoke($classic,@(,$game))))
 if ($dire['details'] -cne 'Puck · ур. 16 · За Тьму • Тащит' -or $dire['assets']['small_text'] -cne 'Puck · Силы Тьмы' -or
     $dire['state'] -cne '7/2/9 · Свет 15–24 Тьма · 24:38') { throw 'Wrong Dire side, tooltip or score order' }
 $game['player']['team_name'] = 'unknown'
-if ($dota.Invoke($null,@(,$game)).Details -cne 'Puck · ур. 16') { throw 'Assumed an unknown team' }
+if ($dota.Invoke($classic,@(,$game)).Details -cne 'Puck · ур. 16') { throw 'Assumed an unknown team' }
 $game['map']['game_state'] = 'DOTA_GAMERULES_STATE_HERO_SELECTION'
 $game['player']['team_name'] = 'radiant'
 $null = $game.Remove('hero')
-if ($dota.Invoke($null,@(,$game)).Details -cne 'За Свет') { throw 'Missing side during hero selection' }
+if ($dota.Invoke($classic,@(,$game)).Details -cne 'За Свет') { throw 'Missing side during hero selection' }
 $game = Read-Fixture dota-in-match
 $names = $assembly.GetManifestResourceNames()
 foreach ($hero in [IO.File]::ReadAllLines("$PSScriptRoot\..\assets\dota-heroes.txt")) {
@@ -56,7 +62,7 @@ foreach ($hero in [IO.File]::ReadAllLines("$PSScriptRoot\..\assets\dota-heroes.t
 foreach ($activityName in 'spectating','menu','playing') {
     $game['player']['activity'] = $activityName
     if ($activityName -eq 'playing') { $game['hero']['name'] = 'npc_dota_hero_unknown' }
-    $activity = $dota.Invoke($null,@(,$game))
+    $activity = $dota.Invoke($classic,@(,$game))
     $payload = $card.Invoke($null,@(,$activity))
     if ($payload['assets'].ContainsKey('small_image') -or $payload['assets'].ContainsKey('small_text')) {
         throw "Wrong Dota portrait for $activityName"

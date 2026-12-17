@@ -14,6 +14,7 @@ namespace GamePresence
         private const int SnapshotLifetimeSeconds = 12;
         private readonly string gameId;
         private readonly CounterStrikeSnapshot counterStrike;
+        private readonly DotaSnapshot dota;
         private readonly int windowsSession;
         private GameActivity running;
         private readonly object gate = new object();
@@ -31,10 +32,11 @@ namespace GamePresence
         internal int ProcessId { get { return lastPid; } }
         internal bool Failed { get { return server == null || server.Failed; } }
 
-        internal ValveGsiPresence(string gameId, string folder)
+        internal ValveGsiPresence(string gameId, string folder, DotaCardOptions dotaCard)
         {
             this.gameId = gameId;
-            if (gameId != "dota2") counterStrike = new CounterStrikeSnapshot(gameId);
+            if (gameId == "dota2") dota = new DotaSnapshot(dotaCard);
+            else counterStrike = new CounterStrikeSnapshot(gameId);
             running = new GameActivity { GameId = gameId, State = Strings.Get("Running") };
             using (var self = Process.GetCurrentProcess()) windowsSession = self.SessionId;
             owner = new Mutex(false, @"Local\GamePresence.GSI." + gameId);
@@ -75,8 +77,8 @@ namespace GamePresence
                 if (timestamp != null && (sent < now.ToUnixTimeSeconds() - SnapshotLifetimeSeconds || sent > now.ToUnixTimeSeconds() + 2 ||
                     (fresh && sent < lastProviderTime))) return 200;
                 // Only accepted, ordered frames may change the remembered local player.
-                if (!fresh && counterStrike != null) counterStrike.Reset();
-                var next = counterStrike == null ? DotaSnapshot.Parse(root) : counterStrike.Update(root);
+                if (!fresh) ResetAdapter();
+                var next = dota != null ? dota.Parse(root) : counterStrike.Update(root);
                 if (next == null) return 400;
                 if (!next.SameCard(snapshot) || snapshot.IsInMatch != next.IsInMatch) snapshot = next;
                 lastProviderTime = sent;
@@ -94,9 +96,15 @@ namespace GamePresence
                 && (lastProviderTime == 0 || lastProviderTime >= now.ToUnixTimeSeconds() - SnapshotLifetimeSeconds);
         }
 
+        private void ResetAdapter()
+        {
+            if (dota != null) dota.Reset();
+            else counterStrike.Reset();
+        }
+
         private void ClearSnapshot()
         {
-            if (counterStrike != null) counterStrike.Reset();
+            ResetAdapter();
             snapshot = null;
             receivedUtc = DateTime.MinValue;
             lastProviderTime = 0;
@@ -130,7 +138,7 @@ namespace GamePresence
 
         private GameActivity ActivityForProcess(int pid, DateTimeOffset? startedUtc, out string hint)
         {
-            if (counterStrike != null && lastPid != 0 && (lastPid != pid || startedUtc > running.StartedAt))
+            if (lastPid != 0 && (lastPid != pid || startedUtc > running.StartedAt))
                 ClearSnapshot();
             if (startedUtc.HasValue)
             {

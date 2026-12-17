@@ -24,6 +24,8 @@ namespace GamePresence
             current = Resolve(preference, CultureInfo.CurrentUICulture) == "ru" ? Russian : English;
         }
 
+        internal static bool IsRussian { get { return current == Russian; } }
+
         internal static string Get(string key)
         {
             string value;

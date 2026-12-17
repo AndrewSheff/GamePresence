@@ -13,6 +13,7 @@ namespace GamePresence
         internal string Hint;
         internal string CyberpunkHint;
         internal string StardewHint;
+        internal string FortniteHint;
         internal StardewCard Farm;
         internal string DotaRoot;
         internal bool DotaRunning;
@@ -32,6 +33,8 @@ namespace GamePresence
         private readonly Func<GameActivity> readSiege;
         private readonly CyberpunkPresence cyberpunk;
         private readonly StardewPresence stardew;
+        internal FortnitePresence Fortnite;
+        private readonly DotaCardOptions dotaCard;
         private delegate GameActivity ReadSnapshot(CancellationToken token, out string hint);
         private readonly CancellationTokenSource stop = new CancellationTokenSource();
         private readonly Dictionary<string, ValveGsiPresence> sources = new Dictionary<string, ValveGsiPresence>();
@@ -43,7 +46,8 @@ namespace GamePresence
         private Task worker;
 
         internal GameMonitor(string selected, string csFolder, string dotaFolder,
-            Func<GameActivity> readSiege, Func<string, string, string> findRoot, CyberpunkPresence cyberpunk, StardewPresence stardew)
+            Func<GameActivity> readSiege, Func<string, string, string> findRoot, CyberpunkPresence cyberpunk, StardewPresence stardew,
+            DotaCardOptions dotaCard)
         {
             this.selected = selected;
             this.csFolder = csFolder;
@@ -52,6 +56,7 @@ namespace GamePresence
             this.findRoot = findRoot;
             this.cyberpunk = cyberpunk;
             this.stardew = stardew;
+            this.dotaCard = dotaCard;
         }
 
         internal void Start(IProgress<GameReport> output)
@@ -95,7 +100,7 @@ namespace GamePresence
                 if (root == null && !string.IsNullOrWhiteSpace(manual))
                     problems[gameId] = Strings.Get("CheckFolder");
                 if (root == null || stop.IsCancellationRequested) return;
-                sources.Add(gameId, new ValveGsiPresence(gameId, root));
+                sources.Add(gameId, new ValveGsiPresence(gameId, root, dotaCard));
                 if (gameId == "dota2") dotaRoot = root;
             }
             catch (UnauthorizedAccessException) { problems[gameId] = Strings.Get("FolderDenied"); }
@@ -150,26 +155,27 @@ namespace GamePresence
                 catch (InvalidOperationException) { report.Problems["r6siege"] = Strings.Get("GameCheckFailed"); }
                 catch (IOException) { report.Problems["r6siege"] = Strings.Get("ReplayFailed"); }
             }
-            if (cyberpunk != null) ScanSave(report, "cyberpunk", cyberpunk.ReadActivity, out report.CyberpunkHint);
+            if (cyberpunk != null) ScanFiles(report, "cyberpunk", cyberpunk.ReadActivity, out report.CyberpunkHint);
             if (stardew != null)
             {
-                ScanSave(report, "stardew", stardew.ReadActivity, out report.StardewHint);
+                ScanFiles(report, "stardew", stardew.ReadActivity, out report.StardewHint);
                 if (report.Activity != null && report.Activity.GameId == "stardew") report.Farm = stardew.Current;
             }
+            if (Fortnite != null) ScanFiles(report, "fortnite", Fortnite.ReadActivity, out report.FortniteHint);
             previous = report.Activity == null ? null : report.Activity.GameId;
             return report;
         }
 
-        private void ScanSave(GameReport report, string id, ReadSnapshot read, out string hint)
+        private void ScanFiles(GameReport report, string id, ReadSnapshot read, out string hint)
         {
             hint = null;
             if ((selected != null && selected != id) || stop.IsCancellationRequested) return;
             try { Consider(report, read(stop.Token, out hint), null, previous); }
             catch (OperationCanceledException) { if (!stop.IsCancellationRequested) throw; }
-            catch (IOException) { report.Problems[id] = Strings.Get("CpReadError"); }
+            catch (IOException) { report.Problems[id] = Strings.Get(id == "fortnite" ? "FnReadError" : "CpReadError"); }
             catch (UnauthorizedAccessException) { report.Problems[id] = Strings.Get("FolderDenied"); }
             catch (System.Security.SecurityException) { report.Problems[id] = Strings.Get("FolderDenied"); }
-            catch (ArgumentException) { report.Problems[id] = Strings.Get("CpReadError"); }
+            catch (ArgumentException) { report.Problems[id] = Strings.Get(id == "fortnite" ? "FnReadError" : "CpReadError"); }
             catch (NotSupportedException) { report.Problems[id] = Strings.Get("LocalFolder"); }
             catch (Win32Exception) { report.Problems[id] = Strings.Get("GameCheckFailed"); }
             catch (InvalidOperationException) { report.Problems[id] = Strings.Get("GameCheckFailed"); }

@@ -6,5 +6,5 @@ using System.Reflection;
 [assembly: AssemblyProduct("Game Presence")]
 // Keep the CLR identity stable for per-user settings across 1.x releases.
 [assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
-[assembly: AssemblyInformationalVersion("1.1.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyInformationalVersion("1.2.0")]

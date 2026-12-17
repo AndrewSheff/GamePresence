@@ -35,6 +35,7 @@ namespace GamePresence
             {
                 switch (GameId)
                 {
+                    case "fortnite": return "Fortnite";
                     case "cyberpunk": return "Cyberpunk 2077";
                     case "stardew": return "Stardew Valley";
                     case "dota2": return "Dota 2";
@@ -67,10 +68,11 @@ namespace GamePresence
             {
                 switch (GameId)
                 {
+                    case "fortnite": return "https://cdn1.epicgames.com/item/fn/FN_Logo_512x512_1024x1024-0a19a924e7f61249ab0c76569abfdc31";
                     case "stardew": return Artwork == null ? null : Artwork.Url;
                     case "cyberpunk": return Artwork == null ?
                         "https://avatars.akamai.steamstatic.com/6897c3848f3e0350d512f59d5bae174a1e3739f9_full.jpg" : Artwork.Url;
-                    case "dota2": return "https://avatars.akamai.steamstatic.com/48eb825bb93787945065b460bdc109e395384ebf_full.jpg";
+                    case "dota2": return (Artwork ?? BadgeAsset.DotaLogo).Url;
                     case "cs2": case "csgo": return "https://avatars.akamai.steamstatic.com/8dbc71957312bbd3baea65848b545be9eae2a355_full.jpg";
                     case "r6siege": return "https://avatars.akamai.steamstatic.com/624745d333ac54aedb1ee911013e2edb7722550e_full.jpg";
                     default: return null;

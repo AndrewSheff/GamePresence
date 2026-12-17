@@ -13,11 +13,12 @@ namespace GamePresence
         private readonly string pipePrefix;
         private readonly Func<GameActivity> readSiege;
         private readonly Func<string, string, string> findRoot;
-        internal static readonly string[] Sources = { null, "dota2", "cs2", "csgo", "r6siege", "cyberpunk", "stardew" };
+        internal static readonly string[] Sources = { null, "dota2", "cs2", "csgo", "r6siege", "cyberpunk", "stardew", "fortnite" };
         private int sourceIndex;
         private GameMonitor monitor;
         private CyberpunkPresence cyberpunk;
         private StardewPresence stardew;
+        private FortnitePresence fortnite;
         private GameReport report;
         private DiscordSession session;
         private string connectedId;
@@ -48,7 +49,7 @@ namespace GamePresence
         {
             Strings.Use(defaultsOnly ? "auto" : settings.Language);
             examples = defaultsOnly ? DemoCards.Create() : DemoCards.CreateFor(settings.CyberpunkView, settings.CyberpunkFeatures,
-                settings.StardewMetric, settings.StardewPlayful);
+                settings.StardewMetric, settings.StardewPlayful, settings.DotaCard);
             options.AccessibleName = Strings.Get("Settings");
             hints.SetToolTip(options, options.AccessibleName);
             hints.SetToolTip(this, "");
@@ -80,7 +81,14 @@ namespace GamePresence
                     stardew.Playful = defaultsOnly || settings.StardewPlayful;
                 }
                 var run = new GameMonitor(Source, defaultsOnly ? null : settings.CounterStrikeFolder,
-                    defaultsOnly ? null : settings.DotaFolder, readSiege ?? new SiegePresence().ReadActivity, findRoot, cyberpunk, stardew);
+                    defaultsOnly ? null : settings.DotaFolder, readSiege ?? new SiegePresence().ReadActivity, findRoot, cyberpunk, stardew,
+                    defaultsOnly ? new DotaCardOptions() : settings.DotaCard);
+                if (Source == null || Source == "fortnite")
+                {
+                    if (fortnite == null) fortnite = new FortnitePresence(null);
+                    fortnite.Playful = defaultsOnly || settings.FortnitePlayful;
+                    run.Fortnite = fortnite;
+                }
                 monitor = run;
                 run.Start(new Progress<GameReport>(data =>
                 {
@@ -143,6 +151,7 @@ namespace GamePresence
             monitor = null;
             cyberpunk = null;
             stardew = null;
+            fortnite = null;
             var previous = session;
             session = null;
             status = Strings.Get("Disconnecting");
@@ -173,6 +182,7 @@ namespace GamePresence
                 bool restart = enabled;
                 var savedSession = cyberpunk;
                 var farm = stardew;
+                var island = fortnite;
                 if (restart) await StopActivityAsync();
                 sourceIndex = dialog.SourceIndex;
                 ApplyLanguage();
@@ -180,6 +190,7 @@ namespace GamePresence
                 {
                     if (!Demo && (Source == null || Source == "cyberpunk")) cyberpunk = savedSession;
                     if (!Demo && (Source == null || Source == "stardew")) stardew = farm;
+                    if (!Demo && (Source == null || Source == "fortnite")) fortnite = island;
                     StartActivity();
                 }
                 else UpdateView();

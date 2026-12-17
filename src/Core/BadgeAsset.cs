@@ -10,6 +10,9 @@ namespace GamePresence
         private static readonly Dictionary<string, BadgeAsset> Stardew = new Dictionary<string, BadgeAsset>();
         private const string CyberpunkBase = "https://raw.githubusercontent.com/AndrewSheff/GamePresence/e1a09b036d76e37e0ed28eee980ad4ba70e3f15d/assets/cyberpunk/";
         private static readonly Dictionary<string, BadgeAsset> Cyberpunk = new Dictionary<string, BadgeAsset>();
+        internal const string DotaLogoKey = "dota-logo";
+        internal static readonly BadgeAsset DotaLogo = new BadgeAsset("dota2.jpg",
+            "https://avatars.akamai.steamstatic.com/48eb825bb93787945065b460bdc109e395384ebf_full.jpg");
         private const string HeroBase = "https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/";
         private const string MapBase = "https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/4c79f4a9e1502c138102cedf30cbe40430764d7d/images/";
         private const string LegacyBase = "https://raw.githubusercontent.com/vgalisson/csgo-map-icons/62aea83e8533a7d22328ca69/256x256/";
@@ -67,6 +70,7 @@ namespace GamePresence
             BadgeAsset asset;
             if (gameId == "stardew") return Stardew.TryGetValue(key, out asset) ? asset : null;
             if (gameId == "cyberpunk") return Cyberpunk.TryGetValue(key, out asset) ? asset : null;
+            if (gameId == "dota2" && key == DotaLogoKey) return DotaLogo;
             if (gameId == "dota2") return Heroes.TryGetValue(key, out asset) ? asset : null;
             if (gameId == "cs2" || gameId == "csgo") return Maps.TryGetValue(key, out asset) ? asset : null;
             return null;

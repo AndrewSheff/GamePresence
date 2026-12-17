@@ -4,7 +4,7 @@
 
 ## Display and language
 
-Open the gear menu. Pick **Windows default**, **Русский** or **English**, then **Save**. Windows default follows the Windows display language at launch. It uses English for languages other than Russian. Changing settings while sharing restarts the connection and game sources. The program stays open.
+Open [Settings](images/settings-en.png) using the gear or the selector above the game list. [Games](images/settings-games-en.png) contains card options and folders. [Discord](images/settings-discord-en.png) contains application IDs. Pick **Windows default**, **Русский** or **English**, then **Save**. Windows default follows the Windows display language at launch. It uses English for languages other than Russian. Changing settings while sharing restarts the connection and game sources. The program stays open.
 
 The game selection lasts for one session. Language, preview mode, manual folders and public application IDs are saved for the current Windows user. A preview is local only if you check **Preview only** before clicking **Enable**.
 
@@ -28,13 +28,36 @@ The three integrations share one listener at `127.0.0.1` with separate paths and
 
 If more than one game is running, a fresh match takes priority, followed by a fresh save, then an idle game. Between equivalent candidates, Game Presence keeps the current one. Discord elapsed time starts with the game process. Dota also has a separate match clock. After 12 seconds without fresh Valve updates, the card falls back to the running game.
 
+## Fortnite
+
+Click **Enable** before the match. Use automatic detection or select Fortnite in **Settings → General**. Check **Preview only** for local testing.
+
+- **In match** the app recognizes Solo and Duos in Battle Royale. Warmup, the Battle Bus and storm phases come from the game log. Remaining players appear for five seconds after a countdown event. Live phases expire after two minutes of silence. [Example](images/fortnite-match-main-en.png)
+- **Results** need [Fortnite replay recording](https://www.epicgames.com/help/c-34254770/c-33726977/a25553277). A matching, finalized replay provides placement, eliminations and assists. Spectating can delay completion. [Example](images/fortnite-result-main-en.png)
+- **Session** replaces the result after 45 seconds with totals from confirmed matches only. Old replay files are excluded. Stopping sharing or exiting the game resets the totals.
+- Other playlists and replay versions may have no data. Live kill counts and damage are unavailable.
+
+Open **Settings → Games → Fortnite** to preview [five fictional games](images/fortnite-en.png) locally. Toggle **Playful titles** and click **Done → Save** to change the captions. The app draws different images for each phase. Discord uses the Fortnite icon.
+
+## Dota 2 card
+
+Open **Settings → Games → Dota 2**. The [card editor](images/dota2-settings-en.png) includes 12 synthetic scenarios. The example selector affects only the preview. Click **Done → Save**.
+
+- **Highlights** replace the regular title for 20 seconds of game time. “Kills ×3” means three kills within 15 seconds. “Streak ×6” in the tooltip means six kills without dying. Assist highlights start at three assists in 25 seconds. “Caught up” means erasing a deficit of at least five kills. An opening kill requires your first kill as the score changes from 0–0 to 1–0 in your team's favor. These are app estimates based on changing counters.
+- **Stats** lets you pin kill participation, last hits and denies, or gold per minute. The card omits unavailable numbers.
+- **Classic** shows the [match title](#performance-labels). Uncheck **Large hero portrait** for the original icon layout.
+
+Hover over the hero in Highlights or Stats for kill participation and streak. Hover over the logo for last hits (LH), denies (DN), gold per minute (GPM) and experience per minute (XPM). **Hide personal stats** removes personal numbers and titles from the card and both tooltips. Your hero, level, side, score and match clock stay visible.
+
+Victory or defeat requires an explicit winner and your side from the game at the end of a match. Spectators see only shared information. Losing fresh data or changing the match, hero or side clears recent highlights. Updates preserve the game launch timer.
+
 ## Rainbow Six Siege
 
 Turn on Match Replay before playing. Once a round is saved under `MatchReplay`, the app reads its metadata and looks for the recording player's entry. Operator and team score are shown only when identified. The score is from the recording team's perspective. The result expires after 15 minutes or when a newer recording takes its place. If no supported replay is available for this launch, only the running game is shown.
 
 ## Cyberpunk 2077
 
-1. Open **Settings → Cyberpunk 2077**. The [local preview](images/cyberpunk-settings-en.png) lets you try 12 scenarios and different builds. These two lists only affect the example.
+1. Open **Settings → Games → Cyberpunk 2077**. The [local preview](images/cyberpunk-settings-en.png) lets you try 12 scenarios and different builds. These two lists only affect the example.
 2. Select a card mode and choose which information to show. Click **Done → Save**. Use automatic detection or select the regular **Cyberpunk 2077** game entry. Demo entries use sample data.
 3. Enable sharing, start the game and save. Quick saves, manual saves and autosaves work without mods or API keys.
 
@@ -52,7 +75,7 @@ If the card is missing, save during the current game launch. Earlier saves, inco
 
 ## Stardew Valley
 
-1. Open **Settings → Stardew Valley**. Click a statistic in the [local preview](images/stardew-settings-en.png). Turn off **Playful** for factual labels. Click **Done → Save**. The playthrough and event lists only change the example.
+1. Open **Settings → Games → Stardew Valley**. Click a statistic in the [local preview](images/stardew-settings-en.png). Turn off **Playful** for factual labels. Click **Done → Save**. The playthrough and event lists only change the example.
 2. Use automatic detection or select the regular game entry. Enable sharing and finish a day. The game [saves overnight](https://stardewvalleywiki.com/Saves). In [multiplayer](https://stardewvalleywiki.com/Multiplayer) only the host has the farm file. No local save means no activity.
 3. While the card is visible, reopen the Stardew settings. **Latest save** shows all six statistics. Discord shows the chosen statistic and one highlight. Hover over the house to see more numbers. Its appearance follows the season and house upgrades. The small badge shows the day's highlight.
 

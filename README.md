@@ -22,8 +22,13 @@
 | [Dota 2](docs/images/dota2-en.png) | Hero portrait, level, Radiant or Dire, kills/deaths/assists, score and match clock | Valve Game State Integration |
 | [Counter-Strike 2 and CS:GO Legacy](docs/images/cs2-en.png) | Map badge, mode, side, round score and personal stats | Valve Game State Integration |
 | [Rainbow Six Siege](docs/images/r6siege-en.png) | Operator, playlist, mode and team score after a saved round | Local Match Replay files |
+| [Fortnite](docs/guide.md#fortnite) | Battle Royale Solo and Duos phases, placement, eliminations, assists and session totals | Local game log and completed replays |
 | [Cyberpunk 2077](docs/images/cyberpunk-en.png) | Build, level, Street Cred, district, gigs and session gains | Local save metadata |
 | [Stardew Valley](docs/images/stardew-en.png) | Year, a progress title, a statistic of your choice and the previous day's highlight | Local 1.6 farm saves |
+
+[Dota 2 card settings](docs/guide.md#dota-2-card) let you preview 12 match situations, highlight fights, pin a stat or keep personal numbers private.
+
+[Main window](docs/images/off-en.png) · [Game settings](docs/images/settings-games-en.png) · [Fortnite result](docs/images/fortnite-result-main-en.png)
 
 For [Cyberpunk 2077](docs/guide.md#cyberpunk-2077), save the game to update your card. In [Stardew Valley](docs/guide.md#stardew-valley), finish a day on a farm you host. Both integrations work without mods.
 
@@ -32,7 +37,7 @@ For [Cyberpunk 2077](docs/guide.md#cyberpunk-2077), save the game to update your
 Run `GamePresence.exe` directly. No installation or extraction is required. You need Windows, .NET Framework 4.7.2 or later and the Discord desktop app for sharing.
 
 1. Open Game Presence. It starts **off**.
-2. For Dota 2, use **Activate** once if prompted. Hover over it to review the Steam change. For Siege, enable Match Replay in the game.
+2. For Dota 2, use **Activate** once if prompted. Hover over it to review the Steam change. For Siege, enable Match Replay. For Fortnite results and session totals, enable replay recording in the game.
 3. Click **Enable** and launch the game normally. Minimize the window to keep sharing.
 4. **Disable** stops sharing. Closing the window exits the app completely. There is no tray process or auto-start.
 
