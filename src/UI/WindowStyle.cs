@@ -58,6 +58,24 @@ namespace GamePresence
             return control;
         }
 
+        protected ComboBox DropDown(string name, int x, int y, int width)
+        {
+            var box = Place(new DarkDropDown { AccessibleName = name, DropDownStyle = ComboBoxStyle.DropDownList,
+                DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = Px(26), BackColor = Surface,
+                ForeColor = Fore, FlatStyle = FlatStyle.Flat }, x, y, width, 32);
+            box.DrawItem += delegate(object sender, DrawItemEventArgs e)
+            {
+                if (e.Index < 0) return;
+                bool highlight = (e.State & DrawItemState.Selected) != 0 && (e.State & DrawItemState.ComboBoxEdit) == 0;
+                using (var fill = new SolidBrush(highlight ? Color.FromArgb(87, 66, 178) : Surface))
+                    e.Graphics.FillRectangle(fill, e.Bounds);
+                TextRenderer.DrawText(e.Graphics, box.Items[e.Index].ToString(), box.Font, e.Bounds,
+                    Fore, TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+                if ((e.State & DrawItemState.Focus) != 0) e.DrawFocusRectangle();
+            };
+            return box;
+        }
+
         internal static GraphicsPath Rounded(Rectangle bounds, int radius)
         {
             var path = new GraphicsPath();

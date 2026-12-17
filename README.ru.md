@@ -1,6 +1,6 @@
 <h1 align="center">Game Presence</h1>
 
-<p align="center">Статистика матчей в профиле Discord. Одно приложение для Windows.</p>
+<p align="center">Статистика матчей и прогресс персонажа в Discord. Одно приложение для Windows.</p>
 
 <p align="center">
   <a href="https://github.com/AndrewSheff/GamePresence/releases/latest/download/GamePresence.exe"><strong>Скачать GamePresence.exe для Windows</strong></a>
@@ -11,17 +11,21 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/dota2-ru.png" width="48%" alt="Превью Dota 2 с героем Puck, уровнем, стороной и счётом">
-  <img src="docs/images/cs2-ru.png" width="48%" alt="Превью Counter-Strike 2 с эмблемой Mirage, стороной CT и счётом">
+  <img src="docs/images/cyberpunk-ru.png" width="48%" alt="Карточка персонажа и прогресса в Cyberpunk 2077">
+  <img src="docs/images/stardew-ru.png" width="48%" alt="Прогресс фермы и итог дня в Stardew Valley">
 </p>
 
-*На снимках показано окно приложения с демонстрационными матчами. Оформление карточки в Discord зависит от клиента.*
+*На снимках показано окно приложения с демонстрационными данными. Оформление карточки в Discord зависит от клиента.*
 
 | Игра | Что увидят друзья | Источник |
 | --- | --- | --- |
-| Dota 2 | Портрет героя, уровень, сторона, убийства/смерти/помощь, счёт и игровое время | Valve Game State Integration |
-| Counter-Strike 2 и CS:GO Legacy | Эмблема карты, режим, сторона, счёт раундов и личная статистика | Valve Game State Integration |
+| [Dota 2](docs/images/dota2-ru.png) | Портрет героя, уровень, сторона, убийства/смерти/помощь, счёт и игровое время | Valve Game State Integration |
+| [Counter-Strike 2 и CS:GO Legacy](docs/images/cs2-ru.png) | Эмблема карты, режим, сторона, счёт раундов и личная статистика | Valve Game State Integration |
 | [Rainbow Six Siege](docs/images/r6siege-ru.png) | Оперативник, тип матча, режим и счёт после сохранения раунда | Локальные повторы Match Replay |
+| [Cyberpunk 2077](docs/images/cyberpunk-ru.png) | Билд, уровень, репутация, район, заказы и прирост за сессию | Метаданные локальных сохранений |
+| [Stardew Valley](docs/images/stardew-ru.png) | Год, титул за прохождение, выбранный показатель и итог предыдущего дня | Локальные сохранения фермы версии 1.6 |
+
+Чтобы обновить карточку в [Cyberpunk 2077](docs/guide.ru.md#cyberpunk-2077), сохраните игру. В [Stardew Valley](docs/guide.ru.md#stardew-valley) завершите день на своей ферме. Обе интеграции работают без модов.
 
 ## Первый запуск
 

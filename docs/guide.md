@@ -26,11 +26,39 @@ The three integrations share one listener at `127.0.0.1` with separate paths and
 
 **Counter-Strike.** The large icon shows the mode on hover. The smaller badge represents the map. When the camera moves to a teammate, your last confirmed stats, side and label stay visible while the round score updates. Only the local player's data can update personal stats. A spectator who has never played in the match gets only shared information.
 
-If more than one game is running, a fresh match takes priority. Between equivalent candidates, Game Presence keeps the current one. Discord elapsed time starts with the game process. Dota also has a separate match clock. After 12 seconds without fresh Valve updates, the card falls back to the running game.
+If more than one game is running, a fresh match takes priority, followed by a fresh save, then an idle game. Between equivalent candidates, Game Presence keeps the current one. Discord elapsed time starts with the game process. Dota also has a separate match clock. After 12 seconds without fresh Valve updates, the card falls back to the running game.
 
 ## Rainbow Six Siege
 
 Turn on Match Replay before playing. Once a round is saved under `MatchReplay`, the app reads its metadata and looks for the recording player's entry. Operator and team score are shown only when identified. The score is from the recording team's perspective. The result expires after 15 minutes or when a newer recording takes its place. If no supported replay is available for this launch, only the running game is shown.
+
+## Cyberpunk 2077
+
+1. Open **Settings → Cyberpunk 2077**. The [local preview](images/cyberpunk-settings-en.png) lets you try 12 scenarios and different builds. These two lists only affect the example.
+2. Select a card mode and choose which information to show. Click **Done → Save**. Use automatic detection or select the regular **Cyberpunk 2077** game entry. Demo entries use sample data.
+3. Enable sharing, start the game and save. Quick saves, manual saves and autosaves work without mods or API keys.
+
+| Mode | What the card shows |
+| --- | --- |
+| Events | Last saved district, travel between saves, level gains, Street Cred or gigs. Reaching 50 Street Cred and 100 hours each have a special emblem. After 90 seconds the regular card returns. |
+| Session | Gains in levels, Street Cred and gigs since the first accepted save. A rollback, a new playthrough or disabling sharing resets the baseline. |
+| Character | Level, Street Cred and total playtime. Discord's separate elapsed timer starts at game launch. |
+
+Game Presence estimates builds from five attributes. A score of at least 15 with a four-point lead selects one of five specializations. Two scores of 15 or more within three points of each other and at least four ahead of third place select one of ten hybrid builds. Otherwise the card uses V’s lifepath. Hover over the badge to see the relevant attributes.
+
+The app reads only `metadata.9.json` in `AutoSave-*`, `QuickSave-*` and `ManualSave-*` under the current Windows user's [saved games folder](https://support.cdprojektred.com/en/cyberpunk/pc/sp-technical/issue/1706/where-are-my-game-saves-located). Only [recognized gig IDs](https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-creators-theory/references-lists-and-overviews/reference-quest-ids) from the finished quest list count. Districts refer to save locations. Unknown districts fall back to Street Cred. Quest titles, coordinates and story details stay out of the card.
+
+If the card is missing, save during the current game launch. Earlier saves, incomplete files and cloud copies with conflicting timestamps are ignored. The card disappears after 15 minutes without a new save or on game exit. Reloading an earlier save becomes visible on the next write.
+
+## Stardew Valley
+
+1. Open **Settings → Stardew Valley**. Click a statistic in the [local preview](images/stardew-settings-en.png). Turn off **Playful** for factual labels. Click **Done → Save**. The playthrough and event lists only change the example.
+2. Use automatic detection or select the regular game entry. Enable sharing and finish a day. The game [saves overnight](https://stardewvalleywiki.com/Saves). In [multiplayer](https://stardewvalleywiki.com/Multiplayer) only the host has the farm file. No local save means no activity.
+3. While the card is visible, reopen the Stardew settings. **Latest save** shows all six statistics. Discord shows the chosen statistic and one highlight. Hover over the house to see more numbers. Its appearance follows the season and house upgrades. The small badge shows the day's highlight.
+
+The app reads standard 1.6 saves in `%APPDATA%\StardewValley\Saves`. It requires a completed file pair written during the current launch. Daily highlights compare consecutive mornings on one farm, optionally using the game's `_old` backup for the first comparison. After a gap or rollback the second line shows the date and total playtime. After 30 minutes without a save or on game exit the card disappears. Elapsed time starts at game launch.
+
+**≈** marks estimated [Perfection](https://stardewvalleywiki.com/Perfection) using standard 1.6 collections. In multiplayer, the best player in each individual category contributes to farm Perfection. Other statistics and day highlights refer to the host. Mods can change totals. Incomplete data falls back to an available statistic. Game Presence assigns its own titles and favors rare milestones over records and routine daily gains. The [Stardew Checkup project](https://github.com/MouseyPounds/stardew-checkup) was a reference for save fields and collection IDs.
 
 ## Performance labels
 

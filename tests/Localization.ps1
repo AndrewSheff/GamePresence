@@ -40,8 +40,8 @@ try {
             $use.Invoke($null, @($preference))
             $russian = $preference -eq 'ru' -or ($preference -notin 'ru','en' -and $culture.StartsWith('ru-'))
             $examples = $cards.Invoke($null, @())
-            $expected = if ($russian) { 'За Свет', 'За CT', 'Рейтинг' } else { 'Radiant', 'Playing CT', 'Ranked' }
-            for ($i = 0; $i -lt 3; $i++) {
+            $expected = if ($russian) { 'За Свет', 'За CT', 'Рейтинг', 'Призрак Сети', 'Свой в долине' } else { 'Radiant', 'Playing CT', 'Ranked', 'Net ghost', 'Valley local' }
+            for ($i = 0; $i -lt $expected.Count; $i++) {
                 $payload = $build.Invoke($null,@(,$examples[$i]))
                 if (!$payload['details'].Contains($expected[$i])) { throw "$culture/$preference wrong demo $i" }
                 if (!$russian -and ($payload | ConvertTo-Json -Depth 5) -match '[А-Яа-яёЁ]') { throw 'Russian text in English RPC' }
@@ -63,7 +63,7 @@ try {
         $eventArgs.Cancel = $true
         $saved.Add($sender.Language)
     })
-    Set-Field $window 'sourceIndex' 5
+    Set-Field $window 'sourceIndex' 7
     $main.GetMethod('ApplyLanguage',$instance).Invoke($window,@())
     $window.StartPosition = 'Manual'
     $window.Location = [Drawing.Point]::new(-9000,-9000)

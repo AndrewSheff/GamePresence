@@ -13,6 +13,10 @@ namespace GamePresence
         private readonly ToolTip hints = new ToolTip { InitialDelay = 250, AutoPopDelay = 18000, ReshowDelay = 100, ShowAlways = true };
         private readonly Bitmap dota = new Bitmap(typeof(MainWindow), "dota2.jpg");
         private readonly Bitmap cs = new Bitmap(typeof(MainWindow), "cs2.jpg");
+        private readonly Bitmap stardewIcon = new Bitmap(typeof(MainWindow), "stardew.farm-01.png");
+        private readonly Bitmap cyberpunkIcon = new Bitmap(typeof(MainWindow), "cyberpunk.jpg");
+        private Bitmap artwork;
+        private BadgeAsset artworkAsset;
         private readonly Bitmap siege = new Bitmap(typeof(MainWindow), "siege.jpg");
         private readonly Font headline = new Font("Segoe UI Semibold", 13f);
         private readonly Font subheading = new Font("Segoe UI Semibold", 10.5f);
@@ -30,7 +34,7 @@ namespace GamePresence
         {
             Text = "Game Presence";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            ClientSize = new Size(Px(472), Px(398));
+            ClientSize = new Size(Px(472), Px(502));
             StartPosition = FormStartPosition.CenterScreen;
             Place(toggle, 271, 15, 136, 39);
             Place(options, 414, 15, 39, 39);
@@ -76,6 +80,13 @@ namespace GamePresence
                 badgeAsset = asset;
                 badge = asset == null ? null : new Bitmap(typeof(MainWindow), asset.Resource);
             }
+            var large = activity == null ? null : activity.Artwork;
+            if (artworkAsset != large)
+            {
+                if (artwork != null) artwork.Dispose();
+                artworkAsset = large;
+                artwork = large == null ? null : new Bitmap(typeof(MainWindow), large.Resource);
+            }
             AccessibleDescription = status ?? Strings.Get("CloseInfo");
             if (activity != null)
                 AccessibleDescription += " " + activity.GameName + " " + activity.Details + " " + activity.State
@@ -98,6 +109,8 @@ namespace GamePresence
             else if (Box(20, 192, 432, 52).Contains(e.Location)) tip = Notice("dota2") ?? "";
             else if (Box(20, 244, 432, 52).Contains(e.Location)) tip = Notice(CounterStrikeId) ?? "";
             else if (Box(20, 296, 432, 52).Contains(e.Location)) tip = Notice("r6siege") ?? "";
+            else if (Box(20, 348, 432, 52).Contains(e.Location)) tip = Notice("cyberpunk") ?? Strings.Get("CpHelp");
+            else if (Box(20, 400, 432, 52).Contains(e.Location)) tip = Notice("stardew") ?? Strings.Get("SvHelp");
             if (hints.GetToolTip(this) != tip) hints.SetToolTip(this, tip);
         }
 
@@ -125,11 +138,13 @@ namespace GamePresence
             DrawGame(g, "dota2", "Dota 2", dota, 218);
             DrawGame(g, CounterStrikeId, CounterStrikeId == "csgo" ? "CS:GO Legacy" : "Counter-Strike 2", cs, 270);
             DrawGame(g, "r6siege", "Rainbow Six Siege", siege, 322);
+            DrawGame(g, "cyberpunk", "Cyberpunk 2077", cyberpunkIcon, 374);
+            DrawGame(g, "stardew", "Stardew Valley", stardewIcon, 426);
 
-            using (var line = new Pen(Border)) g.DrawLine(line, Px(20), Px(354), Px(452), Px(354));
+            using (var line = new Pen(Border)) g.DrawLine(line, Px(20), Px(458), Px(452), Px(458));
             bool connected = status == Strings.Get("Connected") || status == Strings.Get("Accepted");
-            Write(g, connected ? "\uE73E" : "\uE946", symbol, connected ? Mint : Muted, Box(23, 354, 21, 43));
-            Write(g, status ?? Strings.Get("CloseInfo"), small, connected ? Fore : Muted, Box(47, 354, 406, 43));
+            Write(g, connected ? "\uE73E" : "\uE946", symbol, connected ? Mint : Muted, Box(23, 458, 21, 43));
+            Write(g, status ?? Strings.Get("CloseInfo"), small, connected ? Fore : Muted, Box(47, 458, 406, 43));
         }
 
         private void DrawActivity(Graphics g, GameActivity activity)
@@ -155,8 +170,18 @@ namespace GamePresence
                 {
                     title = report == null ? Strings.Get("Looking") : Strings.Get("Waiting");
                     description = Strings.Get("WaitHint");
-                    if (report != null && Source != null && Source != "r6siege" && !report.Ready.Contains(Source))
+                    if (report != null && Source != null && Source != "r6siege" && Source != "cyberpunk" && Source != "stardew" && !report.Ready.Contains(Source))
                         description = Strings.Get("SelectFolder");
+                    if (report != null && report.StardewHint == Strings.Get("SvWaiting"))
+                    {
+                        title = Strings.Get("SvWaiting");
+                        description = Strings.Get("SvSaveHint");
+                    }
+                    else if (report != null && report.CyberpunkHint == Strings.Get("CpWaiting"))
+                    {
+                        title = Strings.Get("CpWaiting");
+                        description = Strings.Get("CpSaveHint");
+                    }
                 }
                 DrawPlaceholder(g);
                 Write(g, title, headline, Fore, Box(119, 98, 318, 28));
@@ -164,7 +189,9 @@ namespace GamePresence
                 return;
             }
 
-            Bitmap image = activity.GameId == "dota2" ? dota : activity.GameId == "r6siege" ? siege : cs;
+            Bitmap image = activity.GameId == "stardew" ? artwork ?? stardewIcon :
+                activity.GameId == "cyberpunk" ? artwork ?? cyberpunkIcon :
+                activity.GameId == "dota2" ? dota : activity.GameId == "r6siege" ? siege : cs;
             DrawIcon(g, image, Box(38, 93, 64, 64), Px(13));
             if (badge != null)
             {
@@ -188,14 +215,15 @@ namespace GamePresence
                     Write(g, time, small, Mint, Box(350, details ? 85 : 97, 84, 28), true);
                 }
             }
-            if (details)
-            {
-                var line = Box(119, 115, 317, 22);
-                var flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
-                bool fits = TextRenderer.MeasureText(g, activity.Details, Font, Size.Empty, flags).Width <= line.Width;
-                Write(g, activity.Details, fits ? Font : compact, Fore, line);
-            }
-            Write(g, activity.State, Font, Muted, Box(119, details ? 137 : 127, 317, 22));
+            if (details) DrawLine(g, activity.Details, Fore, Box(119, 115, 317, 22));
+            DrawLine(g, activity.State, Muted, Box(119, details ? 137 : 127, 317, 22));
+        }
+
+        private void DrawLine(Graphics g, string text, Color color, Rectangle line)
+        {
+            var flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            bool fits = TextRenderer.MeasureText(g, text, Font, Size.Empty, flags).Width <= line.Width;
+            Write(g, text, fits ? Font : compact, color, line);
         }
 
         private void DrawPlaceholder(Graphics g)
@@ -227,7 +255,7 @@ namespace GamePresence
             g.Restore(saved);
         }
 
-        private static void DrawIcon(Graphics g, Bitmap image, Rectangle box, int radius)
+        internal static void DrawIcon(Graphics g, Bitmap image, Rectangle box, int radius)
         {
             using (var path = Rounded(box, radius))
             using (var texture = new TextureBrush(image, WrapMode.Clamp))
@@ -256,6 +284,16 @@ namespace GamePresence
             if (report == null) return null;
             string problem;
             if (report.Problems.TryGetValue(id, out problem)) return problem;
+            if (id == "stardew")
+            {
+                if (Activity == null && report.StardewHint == Strings.Get("SvWaiting")) return null;
+                return report.StardewHint;
+            }
+            if (id == "cyberpunk")
+            {
+                if (Activity == null && report.CyberpunkHint == Strings.Get("CpWaiting")) return null;
+                return report.CyberpunkHint;
+            }
             if (id == "dota2" && DotaRunning && report.DotaFlag != true)
                 return report.DotaFlag == null ? Strings.Get("CannotCheckFlag") :
                     savedFlag == true ? Strings.Get("RestartDota") : Strings.Get("MissingFlag");
@@ -274,12 +312,14 @@ namespace GamePresence
             bool activated = isDota && DotaActive && activation == null;
             bool hasButton = isDota && activate.Visible;
             string note = Notice(id);
-            string info = id == "r6siege" ? Strings.Get("ViaReplays") : Strings.Get("Automatic");
+            bool saveBased = id == "cyberpunk" || id == "stardew";
+            string info = saveBased ? Strings.Get("CpVia") :
+                id == "r6siege" ? Strings.Get("ViaReplays") : Strings.Get("Automatic");
             Color noteColor = isDota && activationNote != null && savedFlag == true ? Mint : Warning;
             if (!allowed) info = Strings.Get("Disabled");
             else if (Demo) info = Strings.Get("Demo");
-            else if (current) info = Strings.Get("ActiveGame");
-            else if (report != null && id != "r6siege")
+            else if (current) info = saveBased ? Strings.Get("CpSnapshot") : Strings.Get("ActiveGame");
+            else if (report != null && id != "r6siege" && !saveBased)
             {
                 if (report.Ready.Contains(id)) info = Strings.Get("Ready");
                 else info = Strings.Get("GameMissing");
@@ -311,6 +351,9 @@ namespace GamePresence
                 dota.Dispose();
                 cs.Dispose();
                 siege.Dispose();
+                cyberpunkIcon.Dispose();
+                stardewIcon.Dispose();
+                if (artwork != null) artwork.Dispose();
                 headline.Dispose();
                 subheading.Dispose();
                 symbol.Dispose();

@@ -4,8 +4,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Do not attach Steam profiles, GSI tokens, match payloads or replay files.
-        Не прикладывайте профиль Steam, токены, повторы и исходные данные матчей.
+        Do not attach Steam profiles, GSI tokens, match data, replays or game saves.
+        Не прикладывайте профиль Steam, токены, данные матчей, повторы и сохранения игр.
   - type: input
     id: version
     attributes:
@@ -21,6 +21,8 @@ body:
         - Counter-Strike 2
         - CS:GO Legacy
         - Rainbow Six Siege
+        - Cyberpunk 2077
+        - Stardew Valley
         - Discord
         - Interface / Интерфейс
         - Build / Сборка

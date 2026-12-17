@@ -4,13 +4,20 @@ param([switch]$Offline)
 $ErrorActionPreference = 'Stop'
 $assets = (Resolve-Path -LiteralPath "$PSScriptRoot\..\assets").Path
 $logos = @{
+    'cyberpunk.jpg' = '6897c3848f3e0350d512f59d5bae174a1e3739f9'
     'dota2.jpg' = '48eb825bb93787945065b460bdc109e395384ebf'
     'cs2.jpg' = '8dbc71957312bbd3baea65848b545be9eae2a355'
     'siege.jpg' = '624745d333ac54aedb1ee911013e2edb7722550e'
 }
 function Get-ArtworkUrl([string]$file) {
+    if ($file -cmatch '^stardew/(?:farm-[0-3][0-3]|day-[0-58])\.png$') {
+        return 'https://raw.githubusercontent.com/AndrewSheff/GamePresence/532bbb0badd30c330da944728be2dd45a73b052b/assets/' + $file
+    }
     if ($logos.ContainsKey($file)) {
         return 'https://avatars.akamai.steamstatic.com/' + $logos[$file] + '_full.jpg'
+    }
+    if ($file -cmatch '^cyberpunk/(?:event-[a-z]+|build-(?:v|[0-4]{1,2}))\.png$') {
+        return 'https://raw.githubusercontent.com/AndrewSheff/GamePresence/e1a09b036d76e37e0ed28eee980ad4ba70e3f15d/assets/' + $file
     }
     if ($file -cmatch '^heroes/([a-z0-9_]+\.png)$') {
         return 'https://cdn.steamstatic.com/apps/dota2/images/dota_react/heroes/icons/' + $Matches[1]
@@ -41,7 +48,7 @@ foreach ($line in Get-Content -LiteralPath "$assets\artwork.sha256") {
         $missing += [pscustomobject]@{ File = $file; Path = $path; Hash = $hash; Url = $url }
     }
 }
-foreach ($group in 'heroes','maps') {
+foreach ($group in 'heroes','maps','cyberpunk','stardew') {
     $dir = Join-Path $assets $group
     if (!(Test-Path -LiteralPath $dir)) { continue }
     foreach ($extra in Get-ChildItem -LiteralPath $dir -Filter '*.png' -File) {

@@ -19,12 +19,56 @@ namespace GamePresence
             string preferred = null;
             switch (gameId)
             {
+                case "cyberpunk": preferred = CyberpunkApplicationId; break;
+                case "stardew": preferred = StardewApplicationId; break;
                 case "dota2": preferred = DotaApplicationId; break;
                 case "cs2": preferred = Cs2ApplicationId; break;
                 case "csgo": preferred = CsgoApplicationId; break;
                 case "r6siege": preferred = SiegeApplicationId; break;
             }
             return ValidId(preferred) ? preferred : ApplicationId;
+        }
+
+        [UserScopedSetting, DefaultSettingValue("")]
+        public string StardewApplicationId
+        {
+            get { return (string)this["StardewApplicationId"]; }
+            set { this["StardewApplicationId"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("Perfection")]
+        public FarmMetric StardewMetric
+        {
+            get { return (FarmMetric)this["StardewMetric"]; }
+            set { this["StardewMetric"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("True")]
+        public bool StardewPlayful
+        {
+            get { return (bool)this["StardewPlayful"]; }
+            set { this["StardewPlayful"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("")]
+        public string CyberpunkApplicationId
+        {
+            get { return (string)this["CyberpunkApplicationId"]; }
+            set { this["CyberpunkApplicationId"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("Events")]
+        public CyberpunkMode CyberpunkView
+        {
+            get { return (CyberpunkMode)this["CyberpunkView"]; }
+            set { this["CyberpunkView"] = value; }
+        }
+
+        [UserScopedSetting, DefaultSettingValue("All")]
+        public CardFeatures CyberpunkFeatures
+        {
+            get { return (CardFeatures)this["CyberpunkFeatures"]; }
+            set { this["CyberpunkFeatures"] = value; }
         }
 
         [UserScopedSetting, DefaultSettingValue("auto")]

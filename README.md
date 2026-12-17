@@ -1,6 +1,6 @@
 <h1 align="center">Game Presence</h1>
 
-<p align="center">Share match stats in Discord from a single Windows app.</p>
+<p align="center">Share match stats and character progress in Discord from a single Windows app.</p>
 
 <p align="center">
   <a href="https://github.com/AndrewSheff/GamePresence/releases/latest/download/GamePresence.exe"><strong>Download GamePresence.exe for Windows</strong></a>
@@ -11,17 +11,21 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/dota2-en.png" width="48%" alt="Dota 2 preview with Puck, level, Radiant side and score">
-  <img src="docs/images/cs2-en.png" width="48%" alt="Counter-Strike 2 preview with Mirage, CT side and score">
+  <img src="docs/images/cyberpunk-en.png" width="48%" alt="Cyberpunk 2077 character and progress preview">
+  <img src="docs/images/stardew-en.png" width="48%" alt="Stardew Valley farm progress and daily highlight preview">
 </p>
 
-*Game Presence previews using sample matches. The Discord client controls the final layout.*
+*Game Presence previews using sample data. The Discord client controls the final layout.*
 
 | Game | What friends can see | Source |
 | --- | --- | --- |
-| Dota 2 | Hero portrait, level, Radiant or Dire, kills/deaths/assists, score and match clock | Valve Game State Integration |
-| Counter-Strike 2 and CS:GO Legacy | Map badge, mode, side, round score and personal stats | Valve Game State Integration |
+| [Dota 2](docs/images/dota2-en.png) | Hero portrait, level, Radiant or Dire, kills/deaths/assists, score and match clock | Valve Game State Integration |
+| [Counter-Strike 2 and CS:GO Legacy](docs/images/cs2-en.png) | Map badge, mode, side, round score and personal stats | Valve Game State Integration |
 | [Rainbow Six Siege](docs/images/r6siege-en.png) | Operator, playlist, mode and team score after a saved round | Local Match Replay files |
+| [Cyberpunk 2077](docs/images/cyberpunk-en.png) | Build, level, Street Cred, district, gigs and session gains | Local save metadata |
+| [Stardew Valley](docs/images/stardew-en.png) | Year, a progress title, a statistic of your choice and the previous day's highlight | Local 1.6 farm saves |
+
+For [Cyberpunk 2077](docs/guide.md#cyberpunk-2077), save the game to update your card. In [Stardew Valley](docs/guide.md#stardew-valley), finish a day on a farm you host. Both integrations work without mods.
 
 ## Get started
 

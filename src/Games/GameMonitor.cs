@@ -11,6 +11,9 @@ namespace GamePresence
     {
         internal GameActivity Activity;
         internal string Hint;
+        internal string CyberpunkHint;
+        internal string StardewHint;
+        internal StardewCard Farm;
         internal string DotaRoot;
         internal bool DotaRunning;
         internal bool? DotaFlag;
@@ -27,6 +30,9 @@ namespace GamePresence
         private readonly string dotaFolder;
         private readonly Func<string, string, string> findRoot;
         private readonly Func<GameActivity> readSiege;
+        private readonly CyberpunkPresence cyberpunk;
+        private readonly StardewPresence stardew;
+        private delegate GameActivity ReadSnapshot(CancellationToken token, out string hint);
         private readonly CancellationTokenSource stop = new CancellationTokenSource();
         private readonly Dictionary<string, ValveGsiPresence> sources = new Dictionary<string, ValveGsiPresence>();
         private readonly Dictionary<string, string> problems = new Dictionary<string, string>();
@@ -37,13 +43,15 @@ namespace GamePresence
         private Task worker;
 
         internal GameMonitor(string selected, string csFolder, string dotaFolder,
-            Func<GameActivity> readSiege, Func<string, string, string> findRoot)
+            Func<GameActivity> readSiege, Func<string, string, string> findRoot, CyberpunkPresence cyberpunk, StardewPresence stardew)
         {
             this.selected = selected;
             this.csFolder = csFolder;
             this.dotaFolder = dotaFolder;
             this.readSiege = readSiege;
             this.findRoot = findRoot;
+            this.cyberpunk = cyberpunk;
+            this.stardew = stardew;
         }
 
         internal void Start(IProgress<GameReport> output)
@@ -142,8 +150,29 @@ namespace GamePresence
                 catch (InvalidOperationException) { report.Problems["r6siege"] = Strings.Get("GameCheckFailed"); }
                 catch (IOException) { report.Problems["r6siege"] = Strings.Get("ReplayFailed"); }
             }
+            if (cyberpunk != null) ScanSave(report, "cyberpunk", cyberpunk.ReadActivity, out report.CyberpunkHint);
+            if (stardew != null)
+            {
+                ScanSave(report, "stardew", stardew.ReadActivity, out report.StardewHint);
+                if (report.Activity != null && report.Activity.GameId == "stardew") report.Farm = stardew.Current;
+            }
             previous = report.Activity == null ? null : report.Activity.GameId;
             return report;
+        }
+
+        private void ScanSave(GameReport report, string id, ReadSnapshot read, out string hint)
+        {
+            hint = null;
+            if ((selected != null && selected != id) || stop.IsCancellationRequested) return;
+            try { Consider(report, read(stop.Token, out hint), null, previous); }
+            catch (OperationCanceledException) { if (!stop.IsCancellationRequested) throw; }
+            catch (IOException) { report.Problems[id] = Strings.Get("CpReadError"); }
+            catch (UnauthorizedAccessException) { report.Problems[id] = Strings.Get("FolderDenied"); }
+            catch (System.Security.SecurityException) { report.Problems[id] = Strings.Get("FolderDenied"); }
+            catch (ArgumentException) { report.Problems[id] = Strings.Get("CpReadError"); }
+            catch (NotSupportedException) { report.Problems[id] = Strings.Get("LocalFolder"); }
+            catch (Win32Exception) { report.Problems[id] = Strings.Get("GameCheckFailed"); }
+            catch (InvalidOperationException) { report.Problems[id] = Strings.Get("GameCheckFailed"); }
         }
 
         internal static void Consider(GameReport report, GameActivity candidate, string hint, string previous)
@@ -152,8 +181,10 @@ namespace GamePresence
             var current = report.Activity;
             if (current != null)
             {
-                if (current.IsInMatch && !candidate.IsInMatch) return;
-                if (current.IsInMatch == candidate.IsInMatch && previous != candidate.GameId) return;
+                // Live match, then a fresh saved snapshot, then a running game.
+                int rank = current.IsInMatch ? 2 : current.IsSnapshot ? 1 : 0;
+                int next = candidate.IsInMatch ? 2 : candidate.IsSnapshot ? 1 : 0;
+                if (rank > next || (rank == next && previous != candidate.GameId)) return;
             }
             report.Activity = candidate;
             report.Hint = hint;

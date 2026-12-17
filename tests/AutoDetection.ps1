@@ -66,7 +66,7 @@ function Invoke-TestMonitor([scriptblock]$check, $manualDota = $null) {
     $probe.Siege.State = 'Synthetic round'
     foreach ($game in $games) { $probe.Roots.Add($game, $roots[$game]) }
     $monitor = $monitorType.GetConstructors($instance)[0].Invoke(@(
-        $null, $null, $manualDota, $probe.ReadSiege, $probe.FindRoot
+        $null, $null, $manualDota, $probe.ReadSiege, $probe.FindRoot, $null, $null
     ))
     $monitorType.GetMethod('Start', $instance).Invoke($monitor, @(,$probe))
     try {
@@ -184,8 +184,14 @@ try {
         $idle.GameId = 'r6siege'
         $choice = [Activator]::CreateInstance($reportType, $true)
         $consider.Invoke($null, @($choice, $idle, $null, 'r6siege'))
+        $save = [Activator]::CreateInstance($activityType, $true)
+        $save.GameId = 'cyberpunk'
+        $save.IsSnapshot = $true
+        $consider.Invoke($null, @($choice, $save, $null, 'r6siege'))
+        Assert-Condition ((Read-Field $choice Activity) -eq $save) 'An idle game displaced a fresh save'
         $consider.Invoke($null, @($choice, $cs, $null, 'r6siege'))
-        Assert-Condition ((Read-Field $choice Activity) -eq $cs) 'Match did not take priority over an idle game'
+        $consider.Invoke($null, @($choice, $save, $null, 'cyberpunk'))
+        Assert-Condition ((Read-Field $choice Activity) -eq $cs) 'Match did not take priority over a save'
         foreach ($candidate in @($dota, $idle, $cs)) {
             $consider.Invoke($null, @($choice, $candidate, $candidate.GameId, 'dota2'))
         }

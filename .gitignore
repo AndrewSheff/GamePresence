@@ -34,8 +34,15 @@ TestResults/
 *.pem
 user.config
 **/MatchReplay/
+metadata.*.json
+sav.dat
 
 # Verified artwork is restored at build time
 /assets/heroes/
 /assets/maps/
+/assets/cyberpunk/
+/assets/stardew/
+SaveGameInfo
+SaveGameInfo_old
+**/StardewValley/Saves/
 /assets/*.jpg

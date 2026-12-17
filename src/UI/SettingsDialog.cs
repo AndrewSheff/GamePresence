@@ -19,8 +19,13 @@ namespace GamePresence
         private readonly string[] folders;
         private readonly LocalSettings settings;
         private readonly int originalSource;
-        private readonly string[] names = { Strings.Get("AllGames"), "Dota 2", "Counter-Strike 2", "CS:GO Legacy", "Rainbow Six Siege" };
-        private readonly string[] keys = { "ApplicationId", "DotaApplicationId", "Cs2ApplicationId", "CsgoApplicationId", "SiegeApplicationId" };
+        private readonly string[] names = { Strings.Get("AllGames"), "Dota 2", "Counter-Strike 2", "CS:GO Legacy", "Rainbow Six Siege", "Cyberpunk 2077", "Stardew Valley" };
+        private readonly string[] keys = { "ApplicationId", "DotaApplicationId", "Cs2ApplicationId", "CsgoApplicationId", "SiegeApplicationId", "CyberpunkApplicationId", "StardewApplicationId" };
+        private FarmMetric farmMetric;
+        private bool farmPlayful;
+        internal StardewCard Farm;
+        private CyberpunkMode mode;
+        private CardFeatures features;
         private int previousId;
         internal int SourceIndex { get { return source.SelectedIndex; } }
         internal bool HasChanges { get; private set; }
@@ -30,7 +35,7 @@ namespace GamePresence
             this.settings = settings;
             originalSource = selection;
             Text = Strings.Get("SettingsTitle");
-            ClientSize = new Size(Px(472), Px(430));
+            ClientSize = new Size(Px(472), Px(481));
             StartPosition = FormStartPosition.CenterParent;
             MinimizeBox = ShowInTaskbar = false;
             ShowIcon = false;
@@ -76,8 +81,35 @@ namespace GamePresence
                 Text = Strings.Get("Reset"), TextAlign = ContentAlignment.TopRight }, 333, 321, 122, 24);
             reset.LinkClicked += delegate { appId.Text = previousId == 0 ? LocalSettings.DefaultId : ""; };
             Place(new Panel { BackColor = Border }, 20, 357, 432, 1);
-            CancelButton = Place(new ActionButton(Strings.Get("Cancel"), null) { DialogResult = DialogResult.Cancel }, 208, 373, 106, 39);
-            var save = Place(new ActionButton(Strings.Get("Save"), null, true), 321, 373, 132, 39);
+            mode = settings.CyberpunkView;
+            features = settings.CyberpunkFeatures;
+            var customize = Place(new ActionButton("Cyberpunk 2077", "\uE9E9") { ForeColor = Accent }, 19, 371, 213, 39);
+            customize.AccessibleName = Strings.Get("CpSettings");
+            customize.Click += delegate
+            {
+                using (var dialog = new CyberpunkDialog(mode, features))
+                {
+                    if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                    mode = dialog.Mode;
+                    features = dialog.Features;
+                }
+            };
+            farmMetric = settings.StardewMetric;
+            farmPlayful = settings.StardewPlayful;
+            var farm = Place(new ActionButton("Stardew Valley", "\uE9E9") { ForeColor = Accent }, 240, 371, 213, 39);
+            farm.AccessibleName = Strings.Get("SvSettings");
+            farm.Click += delegate
+            {
+                using (var dialog = new StardewDialog(farmMetric, farmPlayful))
+                {
+                    if (Farm != null) dialog.ShowSave(Farm);
+                    if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                    farmMetric = dialog.Metric;
+                    farmPlayful = dialog.Playful;
+                }
+            };
+            CancelButton = Place(new ActionButton(Strings.Get("Cancel"), null) { DialogResult = DialogResult.Cancel }, 208, 424, 106, 39);
+            var save = Place(new ActionButton(Strings.Get("Save"), null, true), 321, 424, 132, 39);
             save.Click += SaveSettings;
             AcceptButton = save;
         }
@@ -85,24 +117,6 @@ namespace GamePresence
         private void Section(string text, int y, int x = 18, int width = 436)
         {
             Place(new Label { Text = text, Font = new Font("Segoe UI Semibold", 11) }, x, y, width, 25);
-        }
-
-        private ComboBox DropDown(string name, int x, int y, int width)
-        {
-            var box = Place(new DarkDropDown { AccessibleName = name, DropDownStyle = ComboBoxStyle.DropDownList,
-                DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = Px(26), BackColor = Surface,
-                ForeColor = Fore, FlatStyle = FlatStyle.Flat }, x, y, width, 32);
-            box.DrawItem += delegate(object sender, DrawItemEventArgs e)
-            {
-                if (e.Index < 0) return;
-                bool highlight = (e.State & DrawItemState.Selected) != 0 && (e.State & DrawItemState.ComboBoxEdit) == 0;
-                using (var fill = new SolidBrush(highlight ? Color.FromArgb(87, 66, 178) : Surface))
-                    e.Graphics.FillRectangle(fill, e.Bounds);
-                TextRenderer.DrawText(e.Graphics, box.Items[e.Index].ToString(), box.Font, e.Bounds,
-                    Fore, TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-                if ((e.State & DrawItemState.Focus) != 0) e.DrawFocusRectangle();
-            };
-            return box;
         }
 
         private void FolderRow(int index, string name, int y)
@@ -162,6 +176,18 @@ namespace GamePresence
             HasChanges = SourceIndex != originalSource;
             try
             {
+                if (settings.StardewMetric != farmMetric || settings.StardewPlayful != farmPlayful)
+                {
+                    settings.StardewMetric = farmMetric;
+                    settings.StardewPlayful = farmPlayful;
+                    HasChanges = true;
+                }
+                if (settings.CyberpunkView != mode || settings.CyberpunkFeatures != features)
+                {
+                    settings.CyberpunkView = mode;
+                    settings.CyberpunkFeatures = features;
+                    HasChanges = true;
+                }
                 if (settings.Language != Languages[language.SelectedIndex])
                 {
                     settings.Language = Languages[language.SelectedIndex];

@@ -13,9 +13,11 @@ namespace GamePresence
         private readonly string pipePrefix;
         private readonly Func<GameActivity> readSiege;
         private readonly Func<string, string, string> findRoot;
-        internal static readonly string[] Sources = { null, "dota2", "cs2", "csgo", "r6siege" };
+        internal static readonly string[] Sources = { null, "dota2", "cs2", "csgo", "r6siege", "cyberpunk", "stardew" };
         private int sourceIndex;
         private GameMonitor monitor;
+        private CyberpunkPresence cyberpunk;
+        private StardewPresence stardew;
         private GameReport report;
         private DiscordSession session;
         private string connectedId;
@@ -45,7 +47,8 @@ namespace GamePresence
         private void ApplyLanguage()
         {
             Strings.Use(defaultsOnly ? "auto" : settings.Language);
-            examples = DemoCards.Create();
+            examples = defaultsOnly ? DemoCards.Create() : DemoCards.CreateFor(settings.CyberpunkView, settings.CyberpunkFeatures,
+                settings.StardewMetric, settings.StardewPlayful);
             options.AccessibleName = Strings.Get("Settings");
             hints.SetToolTip(options, options.AccessibleName);
             hints.SetToolTip(this, "");
@@ -64,8 +67,20 @@ namespace GamePresence
             }
             else
             {
+                if (Source == null || Source == "cyberpunk")
+                {
+                    if (cyberpunk == null) cyberpunk = new CyberpunkPresence();
+                    cyberpunk.Mode = defaultsOnly ? CyberpunkMode.Events : settings.CyberpunkView;
+                    cyberpunk.Features = defaultsOnly ? CardFeatures.All : settings.CyberpunkFeatures;
+                }
+                if (Source == null || Source == "stardew")
+                {
+                    if (stardew == null) stardew = new StardewPresence();
+                    stardew.Metric = defaultsOnly ? FarmMetric.Perfection : settings.StardewMetric;
+                    stardew.Playful = defaultsOnly || settings.StardewPlayful;
+                }
                 var run = new GameMonitor(Source, defaultsOnly ? null : settings.CounterStrikeFolder,
-                    defaultsOnly ? null : settings.DotaFolder, readSiege ?? new SiegePresence().ReadActivity, findRoot);
+                    defaultsOnly ? null : settings.DotaFolder, readSiege ?? new SiegePresence().ReadActivity, findRoot, cyberpunk, stardew);
                 monitor = run;
                 run.Start(new Progress<GameReport>(data =>
                 {
@@ -126,6 +141,8 @@ namespace GamePresence
             report = null;
             var run = monitor;
             monitor = null;
+            cyberpunk = null;
+            stardew = null;
             var previous = session;
             session = null;
             status = Strings.Get("Disconnecting");
@@ -151,12 +168,20 @@ namespace GamePresence
             }
             using (var dialog = new SettingsDialog(settings, examples, sourceIndex))
             {
+                dialog.Farm = report == null ? null : report.Farm;
                 if (dialog.ShowDialog(this) != DialogResult.OK || !dialog.HasChanges) return;
                 bool restart = enabled;
+                var savedSession = cyberpunk;
+                var farm = stardew;
                 if (restart) await StopActivityAsync();
                 sourceIndex = dialog.SourceIndex;
                 ApplyLanguage();
-                if (restart) StartActivity();
+                if (restart)
+                {
+                    if (!Demo && (Source == null || Source == "cyberpunk")) cyberpunk = savedSession;
+                    if (!Demo && (Source == null || Source == "stardew")) stardew = farm;
+                    StartActivity();
+                }
                 else UpdateView();
             }
         }
